@@ -65,19 +65,27 @@ class Loops:
         self.dungeon_data = dungeon_data
         self.keyboard = keyboard
 
-        # Game state
-        self.memory = Memory()
-        self.generator = None
-        self.messages = MessageHandler()
-        # Use config values for initial position (-1,-1 means spawn at valid location later)
-        from src.core.player_config import PlayerConfig
-        self.player = player.Player(PlayerConfig.STARTING_X, PlayerConfig.STARTING_Y)
-        self.targets = T.Target(self)
-
         # State management
         self.state_manager = StateManager(self)
         self._current_loop_type = LoopType.none
         self.update_screen = True
+        self.messages = MessageHandler()
+
+        self._reset_run()
+
+        # Register all states
+        self.state_manager.register_states(create_all_states(self))
+
+        logger.debug("Loops initialization complete")
+
+    def _reset_run(self):
+        """Everything that belongs to one run. A new game starts from here."""
+        self.memory = Memory()
+        self.generator = None
+        # Use config values for initial position (-1,-1 means spawn at valid location later)
+        from src.core.player_config import PlayerConfig
+        self.player = player.Player(PlayerConfig.STARTING_X, PlayerConfig.STARTING_Y)
+        self.targets = T.Target(self)
 
         # Level up state
         self.current_stat = 0
@@ -109,11 +117,6 @@ class Loops:
 
         # crafting tracker
         self.crafting_list = []
-
-        # Register all states
-        self.state_manager.register_states(create_all_states(self))
-
-        logger.debug("Loops initialization complete")
 
     # =========================================================================
     # STATE MANAGEMENT
@@ -228,10 +231,11 @@ class Loops:
 
     def _handle_keydown(self, event, keyboard):
         """Process keyboard key press."""
-        if event.mod == pygame.KMOD_NONE:
-            keyboard.set_next_key(keyboard.get_key_binding(event.key, False))
-        elif event.mod & pygame.KMOD_SHIFT and event.key:
+        if event.mod & pygame.KMOD_SHIFT and event.key:
             keyboard.set_next_key(keyboard.get_key_binding(event.key, True))
+        elif not event.mod & (pygame.KMOD_CTRL | pygame.KMOD_ALT | pygame.KMOD_META):
+            # Caps Lock and Num Lock also show up in event.mod, and do not matter
+            keyboard.set_next_key(keyboard.get_key_binding(event.key, False))
 
     def _handle_button_press(self, event, keyboard):
         """Process UI button press."""
@@ -375,7 +379,7 @@ class Loops:
                 self.generator.item_map.place_thing(gold)
 
             # Drop items
-            for item in monster.get_inventory():
+            for item in list(monster.get_inventory()):
                 if item.equipped:
                     monster.do_unequip(item)
                 monster.do_drop(item, self.generator.item_map)
@@ -755,6 +759,14 @@ class Loops:
 
         logger.info("Gateway pairing complete")
 
+    # What the world clock needs to carry on after loading
+    CLOCK = ("timer", "total_time", "daytime", "tide_level", "tide_direction")
+
+    def save_game(self):
+        """Save the current game."""
+        self.memory.clock = {name: getattr(self, name) for name in self.CLOCK}
+        self.memory.update_memory(self.get_depth(), self.get_branch())
+
     def load_game(self):
         """Load a saved game."""
         logger.info("Loading game")
@@ -768,6 +780,8 @@ class Loops:
         self.generator = self.memory.get_current_saved_floor()
         self.player = self.memory.player
         self.player.character.energy = 0
+        for name, value in self.memory.clock.items():
+            setattr(self, name, value)
         self.change_loop(LoopType.action)
 
         logger.info("Game loaded successfully")
@@ -778,8 +792,7 @@ class Loops:
 
         self.change_loop(LoopType.main)
         self.update_screen = True
-        self.memory = Memory()
-        self.generator = None
+        self._reset_run()
         self.messages.clear_message()
 
     # =========================================================================

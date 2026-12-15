@@ -22,8 +22,8 @@ class CraftingState(GameState):
 
     Controls:
         - A-Z: Select ingredient from list (fills next empty slot)
-        - C: Cancel (return all selected ingredients to inventory)
-        - M / Return: Mix ingredients (requires 3 slots filled)
+        - Backspace: Cancel (return all selected ingredients to inventory)
+        - Return: Mix ingredients (requires 3 slots filled)
         - Esc: Exit crafting (returns any selected ingredients)
     """
 
@@ -44,14 +44,14 @@ class CraftingState(GameState):
             return True
 
         # Cancel: return all ingredients to inventory, stay on screen
-        if key == "c":
+        if key == "backspace":
             if len(self.loop.crafting_list) > 0:
                 self._return_ingredients(player)
                 self._refresh()
             return True
 
         # Mix: craft potion if 3 ingredients selected
-        if key == "m" or key == "return":
+        if key == "return":
             if len(self.loop.crafting_list) > 0:
                 potion = craft_potions.craft_potion(self.loop.crafting_list)
                 player.inventory.get_item(potion)

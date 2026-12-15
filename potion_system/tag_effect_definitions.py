@@ -53,13 +53,6 @@ def _ignite(target):
         target.add_terrain(Fire(duration=10))
 
 
-def _place(entity, loop, x, y):
-    """Move a creature to a free tile, keeping the monster grid in step."""
-    if entity.has_trait("monster"):
-        loop.generator.monster_map.move_entity(entity.x, entity.y, x, y)
-    entity.set_location(x, y)
-
-
 def _push(target, loop, distance):
     """Shove a creature straight away from the player until something blocks it."""
     dx = (target.x > loop.player.x) - (target.x < loop.player.x)
@@ -67,7 +60,7 @@ def _push(target, loop, distance):
     for _ in range(distance):
         if (dx, dy) == (0, 0) or not loop.generator.get_passable((target.x + dx, target.y + dy)):
             return
-        _place(target, loop, target.x + dx, target.y + dy)
+        loop.generator.relocate(target, target.x + dx, target.y + dy)
 
 
 def _buff(text, effects=lambda: (), heal=lambda target: 0):
@@ -272,7 +265,7 @@ def scorch_throw(target, loop):
 
 def teleport(target, loop):
     if _is_creature(target) and loop is not None:
-        _place(target, loop, *loop.generator.get_random_location())
+        loop.generator.relocate(target, *loop.generator.get_random_location())
         _msg(loop, f"{target.name} vanishes and reappears elsewhere!", PALE)
 
 

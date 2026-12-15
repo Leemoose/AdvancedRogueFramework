@@ -32,7 +32,7 @@ def teleport_random(context, params) -> bool:
 
     if new_pos:
         old_x, old_y = entity.get_location()
-        entity.set_location(new_pos[0], new_pos[1])
+        generator.relocate(entity, new_pos[0], new_pos[1])
         context.add_message(f"{entity.name} teleports!")
         logger.debug(f"{entity.name} teleported from ({old_x}, {old_y}) to {new_pos}")
         return True
@@ -58,7 +58,7 @@ def blink_direction(context, params) -> bool:
     # Check if target location is valid
     if generator.get_passable((tx, ty)) and generator.monster_map.get_has_no_entity(tx, ty):
         old_x, old_y = caster.get_location()
-        caster.set_location(tx, ty)
+        generator.relocate(caster, tx, ty)
         context.add_message(f"{caster.name} blinks to a new location!")
         logger.debug(f"{caster.name} blinked from ({old_x}, {old_y}) to ({tx}, {ty})")
         return True
@@ -75,11 +75,7 @@ def swap_positions(context, params) -> bool:
     caster = context.caster
     target = context.target
 
-    cx, cy = caster.get_location()
-    tx, ty = target.get_location()
-
-    caster.set_location(tx, ty)
-    target.set_location(cx, cy)
+    context.loop.generator.swap_places(caster, target)
 
     context.add_message(f"{caster.name} swaps places with {target.name}!")
     return True
@@ -203,10 +199,7 @@ def blink_to_target(context, params) -> bool:
         nx, ny = tx + dx, ty + dy
         if generator.get_passable((nx, ny)) and generator.monster_map.get_has_no_entity(nx, ny):
             old_x, old_y = caster.get_location()
-            # Update monster map if caster is a monster
-            if hasattr(caster, 'traits') and caster.traits.get('monster'):
-                generator.monster_map.move_entity(old_x, old_y, nx, ny)
-            caster.set_location(nx, ny)
+            generator.relocate(caster, nx, ny)
             context.add_message(f"{caster.name} blinks to {target.name}!")
             logger.debug(f"{caster.name} blink-striked from ({old_x}, {old_y}) to ({nx}, {ny})")
             return True

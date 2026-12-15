@@ -95,7 +95,7 @@ class BranchParams:
     def prev_monster_dist(self, depth):
         # this equation maps 2-4 to 1, 5-7 to 4 and 8-10 to 7
         # doesn't work properly for 1 so don't set tier 0 prob of floor 1 > 0
-        return (depth - 2 // 3) * 3 + 1
+        return (depth - 2) // 3 * 3 + 1
 
     def depth_difficulty(self, depth):
         min_difficulty = self.difficulty_base + int(self.difficulty_growth * depth) - self.difficulty_variance

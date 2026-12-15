@@ -93,11 +93,7 @@ class PausedState(GameState):
 
     def _save_game(self):
         """Save the current game state."""
-        self.loop.memory.update_memory(
-            self.loop.get_depth(),
-            self.loop.get_branch()
-        )
-        self.loop.memory.save_objects()
+        self.loop.save_game()
 
 
 class HelpState(GameState):

@@ -101,7 +101,7 @@ class Inventory():
             else:
                 for i in range(len(self.inventory)):
                     if self.inventory[i].name == item.name:
-                        self.inventory[i].stacks += 1
+                        self.inventory[i].stacks += item.stacks
         else:
             self.inventory.append(item)
             if item.has_trait("book"):

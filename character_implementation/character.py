@@ -191,9 +191,7 @@ class Character():
 
                 for skill in loop.player.mage.known_spells:
                     skill.ready = 0
-                for effect in self.status.get_status_effects():
-                    if effect.duration > 0: # remove any non-permanent effects
-                        self.status.remove_status_effect(effect)
+                self.status.clear_temporary_effects()
                 loop.add_message("You rest for a while")
                 loop.change_loop(returnLoop)
                 logger.debug(f"{self.parent.name} rested successfully")

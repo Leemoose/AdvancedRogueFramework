@@ -23,7 +23,7 @@ TURNS_PER_GAME = 250
 KEYS = (["up", "down", "left", "right", "y", "u", "b", "n"] * 3
         + list("abcdefgilmopqrstvwxz")
         + ["o"] * 6 + ["s"] * 3 + [">"] * 4 + ["tab"] * 8
-        + ["1", "2", "3", "return", "return", "esc", "esc", ".", ".", "g", "g"])
+        + ["1", "2", "3", "return", "return", "esc", "esc", "backspace", ".", ".", "g", "g"])
 
 
 def _breakpoint_hit(*args, **kwargs):

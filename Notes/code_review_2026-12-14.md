@@ -50,9 +50,9 @@ The list describes the code as reviewed. Two parts remain: every scroll class is
 - Targeted spells cast from the spell screen do nothing.
 - Hobgoblins never spawn.
 
-## Wrong results
+## Wrong results (fixed on branch fix-wrong-results)
 
-Three of these were fixed along with the features above: raising a stat lowering max health, quickcast, and the thrown equipped weapon.
+The list describes the code as reviewed. After the fixes, 328 random games (81,192 turns) ran with no crash.
 
 - Raising a stat can lower max health.
 - A new game after dying keeps the dead player and their items.
@@ -66,6 +66,8 @@ Three of these were fixed along with the features above: raising a stat lowering
 - Saves forget the time, day or night, and the tide.
 - Pathfinding often picks a longer route than needed.
 - Gateways block vision, gold shows as "None", and the repo ships in debug mode.
+- Floors 5 and up never get the packs of easier monsters they were meant to, because of a misplaced bracket in `prev_monster_dist`.
+- Banishing or teleporting a monster leaves it on its old tile, as Swap does. The Minotaur never shrugs off a stun.
 
 ## Found by reading, not tested
 

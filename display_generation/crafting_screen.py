@@ -69,17 +69,17 @@ def create_crafting(display, loop):
     btn_h = sidebar_layout['button_height']
     cancel_button = pygame_gui.elements.UIButton(
         relative_rect=pygame.Rect((btn_x, btn_y, btn_w, btn_h)),
-        text="Cancel",
+        text="Clear (Bksp)",
         manager=display.uiManager,
         starting_height=1)
-    cancel_button.action = "c"
+    cancel_button.action = "backspace"
 
 
     # Mix button (slot 4)
     btn_x, btn_y = UILayout.get_sidebar_button_position(sidebar_layout, 4)
     mix_button = pygame_gui.elements.UIButton(
         relative_rect=pygame.Rect((btn_x, btn_y, btn_w, btn_h)),
-        text="Mix!",
+        text="Mix! (Enter)",
         manager=display.uiManager,
         starting_height=1)
     mix_button.action = "return"
@@ -161,17 +161,17 @@ def update_crafting(display, loop):
     btn_h = sidebar_layout['button_height']
     cancel_button = pygame_gui.elements.UIButton(
         relative_rect=pygame.Rect((btn_x, btn_y, btn_w, btn_h)),
-        text="Cancel",
+        text="Clear (Bksp)",
         manager=display.uiManager,
         starting_height=1)
-    cancel_button.action = "c"
+    cancel_button.action = "backspace"
 
 
     # Mix button (slot 4)
     btn_x, btn_y = UILayout.get_sidebar_button_position(sidebar_layout, 4)
     mix_button = pygame_gui.elements.UIButton(
         relative_rect=pygame.Rect((btn_x, btn_y, btn_w, btn_h)),
-        text="Mix!",
+        text="Mix! (Enter)",
         manager=display.uiManager,
         starting_height=1)
     mix_button.action = "return"

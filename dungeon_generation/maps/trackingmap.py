@@ -56,8 +56,13 @@ class TrackingMap(Maps):
         """
         logger.debug("remove_thing: Removing %s (ID=%d) from (%d, %d)",
                     type(thing).__name__, thing.id_tag, thing.x, thing.y)
-        self.clear_entity(thing.x, thing.y)
         removed = self.dict.remove_subject(thing.id_tag)
+        if super().get_entity(thing.x, thing.y) == thing.id_tag:
+            self.clear_entity(thing.x, thing.y)
+            # The grid holds one ID per tile, so show the next thing lying there
+            for other in self.dict.subjects.values():
+                if (other.x, other.y) == (thing.x, thing.y):
+                    self.place_entity(thing.x, thing.y, other.id_tag)
         logger.debug("remove_thing: Successfully removed %s", type(removed).__name__)
         return removed
 
@@ -71,8 +76,8 @@ class TrackingMap(Maps):
         """
         logger.debug("move_entity: Moving from (%d, %d) to (%d, %d)", x1, y1, x2, y2)
         entity_id = super().get_entity(x1, y1)
-        self.place_entity(x2, y2, entity_id)
         self.clear_entity(x1, y1)
+        self.place_entity(x2, y2, entity_id)
         logger.debug("move_entity: Entity ID %r moved successfully", entity_id)
 
     def get_entity(self, x: int, y: int):

@@ -122,9 +122,8 @@ class UpStairs(Stairs):
         self.level_change = -1
 
 class Gateway(Tile):
-    #Bug: for some reason this tile is blocking vision
     def __init__(self, x, y, level = 1, branch = "Dungeon", render_tag = 420, passable = True, blocks_vision = False, id_tag = 0):  # 432 = NEW_FANTASY_PORTAL (see asset_registry.py)
-        super().__init__(x, y, render_tag = render_tag, passable = passable, id_tag = id_tag)
+        super().__init__(x, y, render_tag = render_tag, passable = passable, blocks_vision = blocks_vision, id_tag = id_tag)
         self.branch = branch
         self.level = level
         self.outgoing = None

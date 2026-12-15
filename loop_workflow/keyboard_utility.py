@@ -47,6 +47,7 @@ def set_key_bindings(keyboard_mappings):
     keyboard_mappings[pygame.K_9] = "9"
     keyboard_mappings[pygame.K_PERIOD] = "."
     keyboard_mappings[pygame.K_RETURN] = "return"
+    keyboard_mappings[pygame.K_BACKSPACE] = "backspace"
     keyboard_mappings[">"] = ">"
     keyboard_mappings["<"] = "<"
 

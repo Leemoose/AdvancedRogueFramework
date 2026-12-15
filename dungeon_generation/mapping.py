@@ -277,6 +277,22 @@ class DungeonGenerator:
             return True
         return False
 
+    def relocate(self, creature, x, y):
+        """Move a monster or the player straight to a free tile."""
+        if creature.has_trait("monster"):
+            self.monster_map.move_entity(creature.x, creature.y, x, y)
+        creature.set_location(x, y)
+
+    def swap_places(self, first, second):
+        """Exchange two creatures, either of which may be the player."""
+        first_spot, second_spot = first.get_location(), second.get_location()
+        for x, y in (first_spot, second_spot):
+            self.monster_map.clear_entity(x, y)
+        for creature, (x, y) in ((first, second_spot), (second, first_spot)):
+            creature.set_location(x, y)
+            if creature.has_trait("monster"):
+                self.monster_map.place_entity(x, y, creature.id_tag)
+
     def get_visible(self, x, y):
         return self.tile_map.get_visible(x, y)
 

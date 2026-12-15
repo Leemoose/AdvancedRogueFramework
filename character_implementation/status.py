@@ -1,4 +1,5 @@
 from logging_config import get_logger
+from src.core.constants import INFINITE_DURATION
 
 logger = get_logger(__name__)
 
@@ -76,7 +77,7 @@ class Status():
             else:
                 # refresh duration of existing status effect
                 for x in self.status_effects:
-                    if x.id_tag == effect.id_tag:
+                    if x.name == effect.name:
                         if x.is_cumulative():
                             x.change_duration(effect.get_duration()) #add more duration
                             logger.debug(f"Extended cumulative effect {effect.name} duration")
@@ -94,10 +95,16 @@ class Status():
 
     def tick_all_status_effects(self):
         logger.debug(f"Ticking {len(self.status_effects)} status effects for {self.parent.parent.name}")
-        for effect in self.get_status_effects():
+        for effect in list(self.status_effects):
             effect.tick(self.parent)
-        for effect in self.get_status_effects():
-            if not effect.active:
+        for effect in list(self.status_effects):
+            self.remove_status_effect(effect)  # only removes those that ran out
+
+    def clear_temporary_effects(self):
+        """End every effect that has a duration. Permanent ones stay."""
+        while temporary := [e for e in self.status_effects if e.duration != INFINITE_DURATION]:
+            for effect in temporary:  # an effect may start another as it ends, as Berserk does
+                effect.active = False
                 self.remove_status_effect(effect)
 
     def clear_disabling_effects(self):
@@ -105,7 +112,7 @@ class Status():
         effects_to_remove = []
         for effect in self.status_effects:
             # Check if this effect disables actions
-            if hasattr(effect, 'name') and effect.name.lower() in ['stun', 'root', 'paralyze', 'petrify', 'sleep']:
+            if hasattr(effect, 'name') and effect.name.lower() in ['stunned', 'rooted', 'asleep']:
                 effects_to_remove.append(effect)
         for effect in effects_to_remove:
             effect.active = False

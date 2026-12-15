@@ -5,6 +5,9 @@ Player Configuration
 Centralizes player initialization constants and debug settings.
 """
 
+import os
+
+
 class PlayerConfig:
     """Configuration for player initial state."""
 
@@ -17,6 +20,7 @@ class PlayerConfig:
     # Level caps
     MAX_LEVEL = 20
 
-    # Debug mode
-    DEBUG_MODE = True       # Disabled - player is no longer invincible
+    # Debug mode: the player cannot die and starts with spells and potions.
+    # Turn it on with: ROGUE_DEBUG=1 python roguewriting.py
+    DEBUG_MODE = os.environ.get("ROGUE_DEBUG") == "1"
     DEBUG_STARTING_STAT_POINTS = 2  # Normal starting points

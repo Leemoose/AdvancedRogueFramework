@@ -7,6 +7,7 @@ Python roguelike on pygame, pygame_gui and dill. No package layout: everything i
 ```bash
 pip install -r requirements.txt pytest
 python roguewriting.py            # play
+ROGUE_DEBUG=1 python roguewriting.py   # play invincible, with starting spells and potions
 python -m pytest tests            # about 15 seconds, no window needed
 python tests/soak.py 60           # random games for 60 seconds, lists every distinct crash
 ```
@@ -17,7 +18,7 @@ Run the tests and a 60 second soak before pushing anything that touches the game
 
 `tests/conftest.py` runs the real `roguewriting.py` startup with no window, then drives the real `Loops`. Nothing is mocked. `game.press("o")` runs a frame, `game.arena()` clears a room, `game.spawn(Goblin())` puts a monster beside the player.
 
-`tests/test_known_bugs.py` has one test per bug found. Those marked `@bug("where it is")` are not fixed yet and fail on purpose. When you fix one, the run fails with XPASS(strict): delete its `@bug` line and the test becomes a regression test. New bug: write the failing test first.
+`tests/test_known_bugs.py` has one test per bug found. All are fixed today. Mark a test for a bug you are not fixing yet with `@bug("where it is")`, so it fails on purpose. When you fix one, the run fails with XPASS(strict): delete its `@bug` line and the test becomes a regression test. New bug: write the failing test first.
 
 ## Where things live
 
@@ -46,12 +47,14 @@ Run the tests and a 60 second soak before pushing anything that touches the game
 
 ## Traps
 
-- `PlayerConfig.DEBUG_MODE` is True in the repo. The player cannot die, which hides real bugs. Test with it False.
+- `ROGUE_DEBUG=1` makes the player invincible, which hides real bugs. Check fights without it.
 - Adding content takes several separate registrations, and a missed one is silent or crashes later: class, sprite ID in `static_configs.py`, spawn list, package `__init__`, and for potions the tag effects.
 - Set monster strength and the like with `self.set_stats(strength=3, ...)`. Setting `self.strength` does nothing. Health is the number passed to `__init__`.
 - Numbers in a monster's `effects_overrides` are exact. Intelligence only scales a spell's default numbers.
 - Every potion tag needs a row in `TAG_EFFECTS` (`potion_system/tag_effect_definitions.py`) with drink, throw and apply effects. A test checks all of them.
 - An action the player cannot take while stunned must still spend energy, or no time passes and the stun never ends.
+- To move a creature other than by a normal step, use `generator.relocate` or `generator.swap_places`. `set_location` alone leaves a monster on its old tile.
+- Anything that belongs to one run goes in `Loops._reset_run`, or it leaks into the next game. Anything on `Loops` that must survive a save goes in `Loops.CLOCK` or `Memory`.
 - `TrackingMap` grids hold integer IDs. Use `place_thing` and `remove_thing`, never `place_entity(x, y, the_object)`.
 - Do not remove from a list while looping over it. `get_inventory()` and `get_status_effects()` return the live list.
 - `change_action_cost(action, n)` adds n. It does not set.
@@ -61,4 +64,4 @@ Run the tests and a 60 second soak before pushing anything that touches the game
 
 ## Plans
 
-`Notes/code_review_2026-12-14.md` has the ranked bugs, which of them are fixed, and the staged cleanup plan. Keep every gameplay feature when simplifying.
+`Notes/code_review_2026-12-14.md` has the ranked bugs, all now fixed, and the staged cleanup plan. Keep every gameplay feature when simplifying.

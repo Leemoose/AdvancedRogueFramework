@@ -459,6 +459,8 @@ class Player(Objects):
         attribute = attribute.lower()
         if attribute in ["strength", 'intelligence','endurance',"dexterity", "armor", "health", "mana","max_health", "max_mana"]:
             return self.character.get_attribute(attribute)
+        elif attribute == "gold":
+            return self.inventory.get_gold()
 
 
 

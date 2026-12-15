@@ -14,6 +14,7 @@ class Memory():
         self.generators = {}
         self.player = None
         self.keyboard = None
+        self.clock = {}  # time of day and tide, filled in by Loops.save_game
 
     def get_saved_floor(self, branch, depth):
         return self.generators[branch][depth]
@@ -39,7 +40,7 @@ class Memory():
 
     def save_objects(self):
         logger.debug("save_objects() called")
-        save = [self.floor_level, self.generators, self.player, self.branch, self.keyboard]
+        save = [self.floor_level, self.generators, self.player, self.branch, self.keyboard, self.clock]
         try:
             with open("data.dill", "wb") as f:
                 logger.info("Saved the game")
@@ -61,4 +62,5 @@ class Memory():
         self.player = save[2]
         self.branch = save[3]
         self.keyboard = save[4]
+        self.clock = save[5] if len(save) > 5 else {}  # older saves have none
         logger.info("Floor: %s, Branch: %s", self.floor_level, self.branch)

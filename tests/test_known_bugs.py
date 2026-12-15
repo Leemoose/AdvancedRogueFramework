@@ -610,7 +610,6 @@ def test_every_configured_monster_can_spawn(engine):
     assert [m.monster.name for m in ms.MonsterSpawns if m not in reachable] == []
 
 
-@bug('branch_params.py:98 precedence: depth - (2 // 3)')
 def test_tier_zero_encounters_use_earlier_floors(engine):
     from dungeon_generation.spawning.branch_params import branch_params
     params = branch_params["Dungeon"]
@@ -630,7 +629,6 @@ def test_levelling_up_never_lowers_max_health(game):
     assert player.get_attribute("max_health") >= before
 
 
-@bug('clear_data never replaces the player')
 def test_new_game_after_death_starts_fresh(game):
     from item_implementation import Sword
     game.give(Sword())
@@ -665,7 +663,6 @@ def test_quickcast_slot_casts_the_spell_shown_in_it(make_game):
     assert mage.known_spells[0].is_ready()
 
 
-@bug('inventory.py:104 adds 1, not item.stacks')
 def test_picking_up_a_stack_adds_the_whole_stack(game):
     from item_implementation import HealthPotion
     game.give(HealthPotion())
@@ -675,7 +672,6 @@ def test_picking_up_a_stack_adds_the_whole_stack(game):
     assert game.player.get_inventory()[0].stacks == 6
 
 
-@bug('remove_status_effect ignores effects that are still active')
 def test_resting_clears_status_effects(game):
     from spell_system.status_effects import Slow
     game.arena()
@@ -686,7 +682,19 @@ def test_resting_clears_status_effects(game):
     assert status.get_status_effects() == []
 
 
-@bug('status.py removes from the list it is looping over')
+def test_resting_leaves_no_aftereffect_and_keeps_permanent_ones(game):
+    """Berserk starts a Slow as it ends, and resting should clear that too."""
+    from spell_system.status_effects import Berserk, Might
+    from src.core.constants import INFINITE_DURATION
+    game.arena()
+    status = game.player.character.status
+    status.add_status_effect(Berserk(5))
+    status.add_status_effect(Might(INFINITE_DURATION, 5))
+    game.player.character.attributes.health = 1
+    game.player.character.rest(game.loop, LoopType.action)
+    assert [effect.name for effect in status.get_status_effects()] == ["Might"]
+
+
 def test_effects_expiring_together_are_all_removed(game):
     from spell_system.status_effects import Haste, Might
     status = game.player.character.status
@@ -696,7 +704,6 @@ def test_effects_expiring_together_are_all_removed(game):
     assert status.get_status_effects() == []
 
 
-@bug('Burn and Root share id_tag 801')
 def test_refreshing_burn_does_not_extend_root(game):
     from spell_system.status_effects import Burn, Root
     status = game.player.character.status
@@ -707,7 +714,6 @@ def test_refreshing_burn_does_not_extend_root(game):
     assert root.get_duration() == 2
 
 
-@bug('loops.py removes from the inventory it is looping over')
 def test_monster_drops_its_whole_inventory(game):
     from item_implementation import Axe, Dagger, Sword
     from monsters import Goblin
@@ -722,7 +728,6 @@ def test_monster_drops_its_whole_inventory(game):
     assert game.floor.item_map.get_num_entities() == expected
 
 
-@bug('the item grid holds one id per tile')
 def test_two_items_on_one_tile_both_stay_on_the_grid(game):
     from item_implementation import Dagger, Sword
     x, y = game.arena()
@@ -760,7 +765,6 @@ def test_autoexplore_stops_when_only_ungrabbable_loot_remains(game):
     assert game.state == LoopType.action
 
 
-@bug('swap_positions does not update monster_map')
 def test_swap_spell_keeps_monster_on_the_grid(game):
     from monsters import Golem
     from spell_system import give_spell
@@ -771,7 +775,29 @@ def test_swap_spell_keeps_monster_on_the_grid(game):
     assert game.floor.monster_map.get_entity(golem.x, golem.y) is golem
 
 
-@bug('loops.py:231 requires event.mod to be exactly zero')
+def test_banished_monster_stays_on_the_grid(game):
+    from monsters import Golem
+    from spell_system import give_spell
+    game.arena()
+    golem = game.spawn(Golem())
+    old = golem.get_location()
+    give_spell(game.player, "teleport_other", cost=0)
+    game.player.mage.known_spells[0].activate(golem, game.loop)
+    assert golem.get_location() != old
+    assert game.floor.monster_map.get_entity(golem.x, golem.y) is golem
+    assert game.floor.monster_map.get_has_no_entity(*old)
+
+
+def test_minotaur_shrugs_off_a_stun(game):
+    from monsters import Minotaur
+    from spell_system.status_effects import Root, Stun
+    status = Minotaur().character.status
+    status.add_status_effect(Stun(5))
+    status.add_status_effect(Root(None, duration=5))
+    status.clear_disabling_effects()
+    assert status.get_status_effects() == []
+
+
 def test_keys_work_with_caps_lock_on(game):
     import pygame
     event = pygame.event.Event(pygame.KEYDOWN, key=pygame.K_i, mod=pygame.KMOD_CAPS)
@@ -779,7 +805,6 @@ def test_keys_work_with_caps_lock_on(game):
     assert game.keyboard.get_has_queue()
 
 
-@bug('c is Cancel and m is Mix, so items 3 and 13 cannot be picked')
 def test_crafting_can_select_the_third_ingredient(game):
     from item_implementation import FireLily, HealthPotion, RockVine
     for item in (FireLily(), RockVine(), HealthPotion()):
@@ -789,23 +814,47 @@ def test_crafting_can_select_the_third_ingredient(game):
     assert len(game.loop.crafting_list) == 1
 
 
-@bug('tiles.py:127 does not pass blocks_vision to Tile')
+def test_crafting_cancel_returns_the_ingredients(game):
+    from item_implementation import FireLily
+    game.give(FireLily())
+    game.loop.change_loop(LoopType.crafting)
+    game.press("a", "backspace")
+    assert game.loop.crafting_list == []
+    assert [item.name for item in game.player.get_inventory()] == ["Fire Lily"]
+
+
 def test_gateway_does_not_block_vision(engine):
     from dungeon_generation.tiles import Gateway
     assert Gateway(1, 1).is_blocking_vision() is False
 
 
-@bug('memory.py does not save time, day/night or tide')
 def test_save_keeps_time_of_day(game, tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     game.loop.total_time, game.loop.daytime = 73, False
-    game.loop.memory.update_memory(game.loop.get_depth(), game.loop.get_branch())
+    game.loop.save_game()
     game.loop.total_time, game.loop.daytime = 0, True
     game.loop.load_game()
     assert (game.loop.total_time, game.loop.daytime) == (73, False)
 
 
-@bug('pathfinding.py:112 square root covers only the y term')
+def test_new_game_resets_the_clock(game):
+    game.loop.total_time, game.loop.daytime, game.loop.tide_level = 73, False, -10
+    game.loop.clear_data()
+    assert (game.loop.total_time, game.loop.daytime, game.loop.tide_level) == (0, True, -50)
+
+
+def test_save_from_before_the_clock_was_stored_still_loads(game, tmp_path, monkeypatch):
+    import dill
+    monkeypatch.chdir(tmp_path)
+    game.loop.save_game()
+    with open("data.dill", "rb") as f:
+        save = dill.load(f)
+    with open("data.dill", "wb") as f:
+        dill.dump(save[:5], f)
+    game.loop.load_game()
+    assert game.state == LoopType.action
+
+
 def test_astar_returns_a_shortest_path():
     from types import SimpleNamespace
     from navigation_utility.pathfinding import astar
@@ -841,13 +890,11 @@ def test_astar_returns_a_shortest_path():
     assert longer == []
 
 
-@bug('player_config.py ships with the player invincible')
 def test_shipping_config_is_not_debug():
     from src.core.player_config import PlayerConfig
     assert PlayerConfig.DEBUG_MODE is False
 
 
-@bug('get_attribute has no gold entry, so it prints None')
 def test_player_gold_shows_on_character_sheet(game):
     game.player.inventory.change_gold_amount(12)
     assert any("Gold: 12" in line for line in game.player.get_render_text())
