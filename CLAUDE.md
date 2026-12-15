@@ -1,0 +1,62 @@
+# RogueGame
+
+Python roguelike on pygame, pygame_gui and dill. No package layout: everything imports from the repo root.
+
+## Commands
+
+```bash
+pip install -r requirements.txt pytest
+python roguewriting.py            # play
+python -m pytest tests            # about 15 seconds, no window needed
+python tests/soak.py 60           # random games for 60 seconds, lists every distinct crash
+```
+
+Run the tests and a 60 second soak before pushing anything that touches the game.
+
+## How the tests work
+
+`tests/conftest.py` runs the real `roguewriting.py` startup with no window, then drives the real `Loops`. Nothing is mocked. `game.press("o")` runs a frame, `game.arena()` clears a room, `game.spawn(Goblin())` puts a monster beside the player.
+
+`tests/test_known_bugs.py` has one test per known bug, marked `@bug("where it is")`. They fail today on purpose. When you fix one, the run fails with XPASS(strict): delete its `@bug` line and the test becomes a regression test. New bug: write the failing test first.
+
+The harness steps around two crashes so other tests can run (missing sprites and the `old.effects` import). Delete each bypass in `boot_engine` once its bug is fixed.
+
+## Where things live
+
+| Area | Start here |
+|---|---|
+| Startup | `roguewriting.py` |
+| Game loop, turns, floors, time, tide, save | `loops.py`, `loop_workflow/memory.py` |
+| Screens and key handling | `loop_workflow/states/`, drawing in `display_generation/` |
+| Player | `player.py` |
+| Health, energy, status effects, stats | `character_implementation/` |
+| Damage formula | `character_implementation/fighter.py` `do_attack` |
+| Monster classes, monster AI | `monsters/`, `monster_implementation/behaviors.py` |
+| Which monsters and items appear where | `dungeon_generation/spawning/*_initializations.py` |
+| Floor layouts per branch | `dungeon_generation/configuration_data/dungeon_data.py` |
+| Items | `item_implementation/` |
+| Potion crafting tags | `potion_system/` |
+| Sprite IDs | `static_configs.py` |
+| Sprite names | `src/core/asset_registry.py` |
+
+## Live code and dead code
+
+- `old/` is the LIVE spell system despite its name: `old/spell.py`, with effects in `spell_system/effects/effect_factory.py` and definitions in `spell_system/spells/`.
+- Dead: `spell_system/base_spell.py`, `context.py`, `class_spell_registry.py`, `targeting/`, `class_spells/`, and `effects/{base,damage,heal,mana,teleport,terrain,apply_status}.py`. Do not add to them.
+- Dead: `src/world/`, `src/core/paths.py`. `src/core/events.py` is a working event bus that nothing uses yet.
+- `DEVELOPER_GUIDE.md`, `architecture.md`, `README.md` and `.claude/skills/codebase-navigation.md` describe an older layout, the spell sections especially. Trust the code over them.
+
+## Traps
+
+- `PlayerConfig.DEBUG_MODE` is True in the repo. The player cannot die, which hides real bugs. Test with it False.
+- Adding content takes several separate registrations, and a missed one is silent or crashes later: class, sprite ID in `static_configs.py`, spawn list, package `__init__`, and for potions the tag effects.
+- Monster strength and the like must be set on `self.character.attributes`. Setting `self.strength` does nothing.
+- `TrackingMap` grids hold integer IDs. Use `place_thing` and `remove_thing`, never `place_entity(x, y, the_object)`.
+- Do not remove from a list while looping over it. `get_inventory()` and `get_status_effects()` return the live list.
+- `change_action_cost(action, n)` adds n. It does not set.
+- Saves pickle the whole object graph, so renaming or moving a class breaks existing saves.
+- Spawn tables build monsters at import time, before startup code has run.
+
+## Plans
+
+`Notes/code_review_2026-12-14.md` has the ranked bugs and the staged cleanup plan. Keep every gameplay feature when simplifying.
