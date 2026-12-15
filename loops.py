@@ -377,7 +377,7 @@ class Loops:
             # Drop items
             for item in monster.get_inventory():
                 if item.equipped:
-                    monster.character.unequip(item)
+                    monster.do_unequip(item)
                 monster.do_drop(item, self.generator.item_map)
 
             self.generator.monster_map.remove_thing(monster)
@@ -515,6 +515,10 @@ class Loops:
         # Block leaving the dungeon via up stairs on floor 1
         if new_level < 1:
             self.add_message("You can't leave the dungeon yet.")
+            return
+
+        if new_level > self.dungeon_data.get_depth(self.get_branch()):
+            self.add_message("The stairs below have collapsed. This is as deep as you can go.")
             return
 
         new_generator = self.memory.get_saved_floor(self.get_branch(), new_level)
@@ -754,6 +758,10 @@ class Loops:
     def load_game(self):
         """Load a saved game."""
         logger.info("Loading game")
+
+        if not self.memory.has_save():
+            logger.info("No saved game to load")
+            return
 
         self.memory.load_objects()
         self.update_screen = False

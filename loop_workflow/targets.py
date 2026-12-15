@@ -66,12 +66,17 @@ class Target:
     def get_origin_range_coordinates(self):
         return self.origin_range_coordinates
 
+    def can_target(self, x, y):
+        tile_map = self.parent.generator.tile_map
+        if not (tile_map.in_map(x, y) and tile_map.get_passable(x, y) and tile_map.get_seen(x, y)):
+            return False
+        origin_x, origin_y = self.origin_range_coordinates
+        return self.range is None or tile_map.get_distance(x, origin_x, y, origin_y) <= self.range
+
     def adjust(self, xdelta, ydelta):
         x, y = self.get_target_coordinates()
-        tile_map = self.parent.generator.tile_map
-        if (tile_map.get_passable(x + xdelta, y + ydelta) and tile_map.get_seen(x + xdelta,y + ydelta)
-                and (self.get_range() is None or tile_map.get_distance(x + xdelta,self.origin_range_coordinates[0], y + ydelta, self.origin_range_coordinates[1]) <= self.range)):
-            self.set_target((x+xdelta, y + ydelta))
+        if self.can_target(x + xdelta, y + ydelta):
+            self.set_target((x + xdelta, y + ydelta))
 
 
     def store_skill(self, index_to_cast, skill_to_cast, caster, temp_cast = False, quick_cast=False):

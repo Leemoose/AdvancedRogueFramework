@@ -27,7 +27,7 @@ def teleport_random(context, params) -> bool:
 
     # Get a random valid position from the map
     generator = context.loop.generator
-    new_pos = generator.get_random_position()
+    new_pos = generator.get_random_location()
 
     if new_pos:
         old_x, old_y = entity.get_location()

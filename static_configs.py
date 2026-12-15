@@ -203,6 +203,9 @@ class TileDict():
         # ----------------------------------------------------------------------
         tiles[2100] = image.load('assets/crawl-tiles/dc-mon/goblin.png')
 
+        tiles[2101] = image.load('assets/monsters/gorblin_shaman.png')
+        tiles[2102] = image.load('assets/monsters/hobgoblin.png')
+
         # ----------------------------------------------------------------------
         # Kobolds (2200-2299)
         # ----------------------------------------------------------------------
@@ -217,6 +220,21 @@ class TileDict():
         # Spiders (2400-2499)
         # ----------------------------------------------------------------------
         tiles[2400] = image.load('assets/crawl-tiles/dc-mon/animals/jumping_spider.png')
+
+        # ----------------------------------------------------------------------
+        # Other monsters (IDs as set in each monster's class)
+        # ----------------------------------------------------------------------
+        tiles[2210] = image.load('assets/monsters/minotaur.png')
+        tiles[2220] = image.load('assets/monsters/golem.png')
+        tiles[2230] = image.load('assets/monsters/velociraptor.png')
+        tiles[2240] = image.load('assets/monsters/tormentorb.png')
+        tiles[2250] = tiles[0]  # DUMMY (placeholder)
+        tiles[2310] = image.load('assets/monsters/treant.png')
+        tiles[2320] = image.load('assets/crawl-tiles/dc-mon/animals/grizzly_bear.png')  # METALLIC_BEAR (placeholder)
+        tiles[2330] = image.load('assets/monsters/insect_nest.png')
+        tiles[2340] = image.load('assets/monsters/wasp.png')  # HORNET
+        tiles[2410] = image.load('assets/monsters/abyssal_leviathon.png')
+        tiles[2420] = image.load('assets/monsters/chasm_crawler.png')
 
         # ----------------------------------------------------------------------
         # Undead (2500-2599)
@@ -490,6 +508,34 @@ class TileDict():
         tiles[-9601] = image.load("assets/skills/Terrify_skill_icon_dark.png")
         tiles[9602] = image.load("assets/skills/Torment_skill_icon.png")
         tiles[-9602] = image.load("assets/skills/Torment_skill_icon_dark.png")
+
+        # ----------------------------------------------------------------------
+        # Spells without art of their own borrow the closest existing icon
+        # ----------------------------------------------------------------------
+        borrowed_icons = {
+            9104: 9102,  # burning_circle
+            9105: 9102,  # inferno
+            9106: 9100,  # poison_touch
+            9107: 9301,  # life_tap
+            9108: 9301,  # dark_pact
+            9110: 9400,  # blink
+            9111: 9401,  # teleport
+            9112: 9401,  # banish
+            9113: 9401,  # swap
+            9114: 9400,  # blink_strike
+            9120: 9100,  # lethargy
+            9121: 9601,  # weaken
+            9122: 9300,  # empower
+            9123: 9600,  # petrify
+            9124: 9602,  # torment
+            9130: 9100,  # summon_goblin
+            9131: 9100,  # summon_skeleton
+            9132: 9100,  # summon_wolf
+            9133: 9100,  # summon_golem
+        }
+        for icon, source in borrowed_icons.items():
+            tiles[icon] = tiles[source]
+            tiles[-icon] = tiles[-source]
 
         # ----------------------------------------------------------------------
         # Misc UI (9900-9999)

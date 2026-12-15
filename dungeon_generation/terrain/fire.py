@@ -9,9 +9,8 @@ logger = get_logger(__name__)
 
 class Fire(Terrain):
 
-    def __init__(self, x=-1, y=-1, render_tag=-1, duration=1):
-        #Need to change render tag
-        super().__init__(x=x, y=y, effects=[Burn], duration=duration,
+    def __init__(self, x=-1, y=-1, render_tag=TileID.FIRE, duration=1):
+        super().__init__(x=x, y=y, effects=[Burn], duration=duration, effect_duration=3,
                          render_tag=render_tag, name="Fire")
         self.traits["fire"] = True
 

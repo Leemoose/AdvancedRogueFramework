@@ -5,7 +5,7 @@ All specific monster types should inherit from this class and be placed
 in their own submodule under the monsters package.
 """
 
-from monster_implementation import MonsterAI, create_base_behaviors
+from monster_implementation import MonsterAI, WaitBehavior, create_base_behaviors
 import objects as O
 from character_implementation import character as C
 from character_implementation import Inventory, Body, Fighter, Mage
@@ -42,6 +42,10 @@ class Monster(O.Objects):
 
         # Day/night state for Forest branch
         self.nightified = False
+
+    def make_friendly(self):
+        """Stop fighting the player. Charm restores the old brain when it ends."""
+        self.brain = MonsterAI(self, [WaitBehavior()])
 
     def nightify(self):
         """Make monster stronger for nighttime in Forest. Increases damage."""

@@ -9,7 +9,9 @@ Reviewed at commit 7303601. Bugs marked with a test name are proven by `tests/te
 | Random games that crashed within 250 turns | 54 of 152 |
 | Test cases that fail because of a bug | 69 |
 
-## Bugs that end the game
+## Bugs that end the game (all fixed on branch fix-crashes)
+
+After the fixes, 587 random games (145,119 turns) ran with no crash. The list describes the code as reviewed.
 
 1. **No spell can be cast.** The commit "messed up spell system" moved `spell.py` into `old/` but left `from .effects import`, which now points nowhere. One-line fix at `old/spell.py:154`. `test_casting_any_spell`
 2. **The level-up screen crashes when opened.** It asks for sprites 50, 51, -50 and -51, which do not exist. `test_level_up_screen_opens`
@@ -63,8 +65,8 @@ Reviewed at commit 7303601. Bugs marked with a test name are proven by `tests/te
 
 ## Found by reading, not tested
 
-- `loops.py:380`: a dead monster carrying an equipped item calls `character.unequip`, which does not exist.
-- `mapping_utility.py:60`: a live `pdb.set_trace()` freezes the game if a monster pack does not fit.
+- `loops.py:380`: a dead monster carrying an equipped item calls `character.unequip`, which does not exist. Fixed on fix-crashes, with a test.
+- `mapping_utility.py:60`: a live `pdb.set_trace()`. Removed on fix-crashes.
 - `interactables.py:25`: Campfire calls `loop.get_daytime`, which does not exist. Campfires are not placed yet.
 
 ## Streamlining that keeps every feature

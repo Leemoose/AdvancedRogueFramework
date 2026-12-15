@@ -658,11 +658,7 @@ class EliteWithGroupStrategy(MonsterSpawnStrategy):
             monster.y = y
 
         # Update the monster map
-        monster_map = getattr(dungeon_generator, 'monster_map', None)
-        if monster_map is not None:
-            if hasattr(monster_map, 'place_entity'):
-                return monster_map.place_entity(x, y, monster)
-
+        dungeon_generator.monster_map.place_thing(monster)
         return True
 
     def _place_monster_randomly(

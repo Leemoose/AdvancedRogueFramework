@@ -12,18 +12,16 @@ class Fear(StatusEffect):
     def __init__(self, duration, inflictor):
         super().__init__(806, "Fear", "is scared", duration)
         self.inflictor = inflictor
-        self.old_flee_tendency = ()
         self.positive = False
 
     def apply_effect(self, target):
         logger.debug("Applying fear effect to %s", target)
         if target.has_trait("monster"):
-            self.old_flee_tendency = target.brain.get_tendency("flee")
-            target.brain.change_tendency("flee", (1000, 0))
+            target.brain.start_fleeing()
             target.character.status.flee = True
             logger.debug("The %s is inflicted with fear", target)
 
     def remove(self, target):
         if target.has_trait("monster"):
-            target.brain.change_tendency("flee", self.old_flee_tendency)
+            target.brain.stop_fleeing()
             target.character.status.flee = False

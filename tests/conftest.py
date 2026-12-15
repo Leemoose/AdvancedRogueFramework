@@ -20,14 +20,7 @@ sys.path.insert(0, ROOT)
 import pytest
 
 
-class FallbackSprites(dict):
-    """Draw an ooze instead of crashing when a sprite ID is missing."""
-
-    def __missing__(self, key):
-        return self[2000]
-
-
-def boot_engine(bypass_known_crashes=True):
+def boot_engine():
     """Run the game's real startup (roguewriting.py), minus its endless loop."""
     os.chdir(ROOT)
     import logging_config
@@ -38,23 +31,12 @@ def boot_engine(bypass_known_crashes=True):
     ns = {"__name__": "roguewriting"}
     exec(compile(startup, "roguewriting.py", "exec"), ns)
 
-    # Two bugs crash so early that they hide everything behind them. The harness
-    # steps around both so other tests can get past; each still has its own test
-    # (test_casting_any_spell, test_every_spawnable_monster_has_a_sprite).
-    tiles = ns["tileDict"]
-    real_sprites = frozenset(tiles.tiles)
-    if bypass_known_crashes:
-        from spell_system import effects
-        sys.modules.setdefault("old.effects", effects)
-        tiles.tiles = FallbackSprites(tiles.tiles)
-
     # Headless frames finish in under a millisecond, which the FPS counter
     # divides by. Report a normal 60 fps frame instead.
     ns["display"].clock = SimpleNamespace(tick=lambda *args: 16)
 
     return SimpleNamespace(
-        tiles=tiles,
-        real_sprites=real_sprites,
+        tiles=ns["tileDict"],
         display=ns["display"],
         Keyboard=ns["K"].Keyboard,
         DungeonData=ns["DungeonData"],

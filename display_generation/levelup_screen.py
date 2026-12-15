@@ -1,6 +1,7 @@
 import pygame, pygame_gui
 from .ui import StatChangeText, StatDownButton, StatUpButton, LevelUpHeader
 from .ui_constants import UIColors, UILayout
+from src.core.asset_registry import TileID
 
 def create_level_up(display, loop):
     player = loop.player
@@ -20,13 +21,13 @@ def create_level_up(display, loop):
     for i in range(4):
         stat_pos = UILayout.get_levelup_stat_position(layout, i)
 
-        stat_change_left = pygame.transform.scale(tileDict.tiles[51],
+        stat_change_left = pygame.transform.scale(tileDict.tiles[TileID.STAT_DOWN],
                                                   (layout['stat_button_width'], layout['stat_button_height']))
-        stat_change_left_dark = pygame.transform.scale(tileDict.tiles[-51],
+        stat_change_left_dark = pygame.transform.scale(tileDict.tiles[-TileID.STAT_DOWN],
                                                        (layout['stat_button_width'], layout['stat_button_height']))
-        stat_change_right = pygame.transform.scale(tileDict.tiles[50],
+        stat_change_right = pygame.transform.scale(tileDict.tiles[TileID.STAT_UP],
                                                    (layout['stat_button_width'], layout['stat_button_height']))
-        stat_change_right_dark = pygame.transform.scale(tileDict.tiles[-50],
+        stat_change_right_dark = pygame.transform.scale(tileDict.tiles[-TileID.STAT_UP],
                                                         (layout['stat_button_width'], layout['stat_button_height']))
 
         button = StatDownButton(

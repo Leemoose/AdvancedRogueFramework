@@ -42,7 +42,7 @@ class Ingredient(Item):
         s = " ("
         for tag, prob in zip(self.tagNames, self.tagProbs):
             tag_str = str(tag).split(".")[-1]
-            s += f"{tag_str} {str(int(prob * 100))}\%, "
+            s += f"{tag_str} {str(int(prob * 100))}%, "
         if len(s) > 1:
             s = s[:-2]
             s += ")"
@@ -71,7 +71,11 @@ class Ingredient(Item):
     def apply_to_skin(self, entity):
         pass
 
-    def activate(self, entity):
+    def GetTagAtActivate(self):
+        """Pull one tag at random, weighted by its probability."""
+        return random.choices(self.tagNames, weights=self.tagProbs)[0]
+
+    def activate(self, entity, loop=None):
         self.activate_once(entity)
         self.stacks -= 1
         if self.stacks == 0:

@@ -64,7 +64,7 @@ class Potion(Item):
     def GetTagProbabilities(self):
         return [1.0 for x in self.tags]
 
-    def activate(self, entity):
+    def activate(self, entity, loop=None):
         self.stacks -= 1
         if self.stacks == 0:
             self.destroy = True

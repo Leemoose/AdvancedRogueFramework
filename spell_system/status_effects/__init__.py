@@ -15,6 +15,8 @@ from .suffocate import Suffocate
 from .stun import Stun, Paralyze
 from .invincible import Invincible
 from .sleep import Sleep
+from .armored import Armored
+from .silence import Silence
 from .status_factory import StatusEffectFactory
 
 __all__ = [
@@ -36,6 +38,8 @@ __all__ = [
     'Paralyze',
     'Invincible',
     'Sleep',
+    'Armored',
+    'Silence',
     # Factory
     'StatusEffectFactory',
 ]

@@ -1,4 +1,5 @@
 import random
+from spell_system.status_effects import StatusEffectFactory
 
 class Fighter():
     def __init__(self, parent):
@@ -49,13 +50,13 @@ class Fighter():
         if damage_shave == 0: #Missed the attack
             return 0
 
-        defender.fighter.do_on_hit_effect(self.parent.body.get_weapon(), loop)
+        defender.fighter.do_on_hit_effect(self.parent, loop)
         defender.fighter.do_armor_on_hit_effect(self.parent, loop)
         damage = self.get_damage() * self.parent.character.attributes.get_physical_damage_multiplier()
         defense = defender.do_defend(self.parent, loop) - self.get_armor_piercing()
         finalDamage = max(0, int(damage * damage_shave) - defense)
         if finalDamage > 0:
-            defender.fighter.do_on_damage_effect(self.parent.body.get_weapon(), loop)
+            defender.fighter.do_on_damage_effect(self.parent, loop)
             defender.fighter.do_armor_on_damage_effect(self.parent, loop)
         defender.character.take_damage(self.parent, finalDamage)
         return finalDamage
@@ -72,23 +73,25 @@ class Fighter():
         weapon = self.parent.body.get_weapon()
         return weapon.get_damage() + self.base_damage
 
-    def do_on_hit_effect(self, weapon, loop):
-        for effect in weapon.get_on_hit_effect():
-            self.parent.character.status.add_status_effect(effect(self.parent))
+    def _add_effects(self, effects, inflictor):
+        """Give this fighter each status effect class in effects."""
+        for effect in effects:
+            self.parent.character.status.add_status_effect(
+                StatusEffectFactory.create_from_class(effect, inflictor=inflictor))
 
-    def do_on_damage_effect(self, weapon, loop):
-        for effect in weapon.get_on_damage_effect():
-            self.parent.character.status.add_status_effect(effect(self.parent))
+    def do_on_hit_effect(self, attacker, loop):
+        self._add_effects(attacker.body.get_weapon().get_on_hit_effect(), attacker)
+
+    def do_on_damage_effect(self, attacker, loop):
+        self._add_effects(attacker.body.get_weapon().get_on_damage_effect(), attacker)
 
     def do_armor_on_hit_effect(self, attacker, loop):
         for armor in self.parent.body.get_all_armor():
-            for effect in armor.get_on_hit_effect():
-                attacker.character.status.add_status_effect(effect(attacker))
+            attacker.fighter._add_effects(armor.get_on_hit_effect(), self.parent)
 
     def do_armor_on_damage_effect(self, attacker, loop):
         for armor in self.parent.body.get_all_armor():
-            for effect in armor.get_on_damage_effect():
-                attacker.character.status.add_status_effect(effect(attacker))
+            attacker.fighter._add_effects(armor.get_on_damage_effect(), self.parent)
 
 
     def get_armor_piercing(self):

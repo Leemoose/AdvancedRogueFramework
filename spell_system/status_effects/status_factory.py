@@ -134,6 +134,14 @@ class StatusEffectFactory:
         return creator(**kwargs)
 
     @classmethod
+    def create_from_class(cls, effect_class, **kwargs) -> Optional[StatusEffect]:
+        """
+        Create a status effect from its class, for terrain and equipment that
+        store classes such as Burn. Anything not passed uses the defaults above.
+        """
+        return cls.create(effect_class.__name__, **kwargs)
+
+    @classmethod
     def get_available_types(cls) -> list:
         """Get list of available status effect types."""
         return list(cls._creators.keys())

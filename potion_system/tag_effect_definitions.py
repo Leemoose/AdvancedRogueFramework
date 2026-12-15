@@ -107,7 +107,7 @@ def stone_apply(target, loop):
 # --- magma tag effects ---
 def magma_drink(target, loop):
     """Drinking magma: purified in magma (end a negative status effect)"""
-    if target.character.status.has_negative_effects:
+    if target.character.status.has_negative_effects():
         negative_effects = target.character.status.get_all_negative_effects()
         effect = random.choice(negative_effects)
         target.character.status.remove_status_effect(effect)

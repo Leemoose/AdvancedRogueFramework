@@ -343,8 +343,10 @@ class Player(Objects):
             else:
                 path = pathfinding.astar(tile_map.get_map(), self.get_location(), attack_target.get_location(),
                                          loop.generator.monster_map, self)
-                path.pop(0)
-                x, y = path[0]
+                if len(path) < 2:
+                    loop.add_message("You can't reach the " + attack_target.name + ".")
+                    return
+                x, y = path[1]
                 playerx, playery = self.get_location()
                 self.move(x - playerx, y - playery, loop)
         logger.debug("Exiting smart_attack, target=%s", attack_target)

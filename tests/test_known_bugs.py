@@ -1,7 +1,8 @@
 """
 One test per confirmed bug. Each asserts the CORRECT behaviour.
 
-Every test marked @bug fails today for the reason given. The marks are strict:
+Tests without a mark are fixed bugs, kept as regression tests. Every test marked
+@bug still fails today, for the reason given. The marks are strict:
 when you fix a bug its test shows up as XPASS(strict) and fails the run, which is
 the reminder to delete the @bug line and keep the test as a regression test.
 """
@@ -20,49 +21,41 @@ def bug(reason, raises=AssertionError):
 # CRASHES
 # =============================================================================
 
-@bug('old/spell.py:154 relative import points at old.effects, which does not exist', ModuleNotFoundError)
-def test_casting_any_spell(game, monkeypatch):
-    """old/spell.py imports `.effects`, which did not move to old/ with it."""
-    import sys
+def test_casting_any_spell(game):
     from monsters import Goblin
     from spell_system import give_spell
-    monkeypatch.delitem(sys.modules, "old.effects")
     game.arena()
     goblin = game.spawn(Goblin())
     give_spell(game.player, "burning_attack", cost=0)
+    before = goblin.character.get_health()
     game.player.mage.cast_spell(0, goblin, game.loop)
+    assert goblin.character.get_health() < before
 
 
-@bug('11 spawnable monsters have no TileDict entry; seeing one crashes the game')
 def test_every_spawnable_monster_has_a_sprite(engine):
-    """Drawing a monster whose render_tag is not in TileDict raises KeyError."""
     from dungeon_generation.spawning.monster_initializations import MonsterSpawns
     missing = [s.monster.name for s in MonsterSpawns
-               if s.monster.render_tag not in engine.real_sprites]
+               if s.monster.render_tag not in engine.tiles.tiles]
     assert missing == []
 
 
-@bug('level-up buttons use sprite IDs 50, 51, -50 and -51, which do not exist', KeyError)
-def test_level_up_screen_opens(game, engine, monkeypatch):
-    monkeypatch.setattr(engine.tiles, "tiles", dict(engine.tiles.tiles))
+def test_level_up_screen_opens(game):
     game.player.stat_points = 1
     game.press("l")
+    assert game.state == LoopType.level_up
 
 
-@bug('19 spell icons have no TileDict entry; the spell and quickcast screens crash')
 def test_every_spell_has_an_icon(engine):
     from spell_system import get_registry
-    missing = [s.id for s in get_registry().get_all_spells() if s.icon not in engine.real_sprites]
+    missing = [s.id for s in get_registry().get_all_spells() if s.icon not in engine.tiles.tiles]
     assert missing == []
 
 
-@bug('Fire terrain has render_tag -1; throwing a fire potion at the floor crashes the game')
 def test_fire_on_the_floor_has_a_sprite(engine):
     from dungeon_generation.terrain.fire import Fire
-    assert Fire(duration=10).render_tag in engine.real_sprites
+    assert Fire(duration=10).render_tag in engine.tiles.tiles
 
 
-@bug('the spawn table is built on import, before roguewriting.py loads the spells')
 def test_spawned_monsters_know_their_spells(engine):
     """A kobold next to the player then indexes an empty spell list and crashes."""
     from dungeon_generation.spawning.monster_initializations import MonsterSpawns
@@ -72,7 +65,6 @@ def test_spawned_monsters_know_their_spells(engine):
     assert spell_less == []
 
 
-@bug('elite_group.py:664 puts the monster object in a grid that holds IDs')
 def test_every_monster_on_the_grid_is_a_tracked_monster(game):
     """Untracked monsters never act, are not drawn, and crash the game when bumped."""
     from dungeon_generation.maps.maps import Maps
@@ -86,7 +78,6 @@ def test_every_monster_on_the_grid_is_a_tracked_monster(game):
     assert ghosts == []
 
 
-@bug('loops.change_floor does not check that the next floor exists', KeyError)
 @pytest.mark.parametrize("branch", ["Dungeon", "Forest", "Ocean", "Hub", "Throne"])
 def test_stairs_on_the_last_floor_do_not_crash(game, branch):
     memory = game.loop.memory
@@ -102,7 +93,6 @@ def test_stairs_on_the_last_floor_do_not_crash(game, branch):
     assert game.loop.get_depth() == last
 
 
-@bug('character.py:81 assumes the killer is a player', AttributeError)
 def test_player_killed_by_monster_reaches_death_screen(game):
     from monsters import Goblin
     game.arena()
@@ -112,7 +102,6 @@ def test_player_killed_by_monster_reaches_death_screen(game):
     assert game.state == LoopType.death
 
 
-@bug('character.py:81 assumes damage has a dealer', AttributeError)
 def test_monster_dying_to_burn_with_no_owner(game):
     from monsters import Goblin
     from spell_system.status_effects import Burn
@@ -123,7 +112,6 @@ def test_monster_dying_to_burn_with_no_owner(game):
     assert not goblin.character.is_alive()
 
 
-@bug('terrain.py:19 calls has_trait on an effect class, not an instance', TypeError)
 @pytest.mark.parametrize("name", ["Fire", "ShallowWaterTerrain"])
 def test_standing_on_terrain(game, name):
     from dungeon_generation.terrain.fire import Fire
@@ -135,7 +123,6 @@ def test_standing_on_terrain(game, name):
     assert game.player.character.get_status_effects()
 
 
-@bug('web.py:5 passes effect= where Terrain takes effects=', TypeError)
 def test_spider_can_spin_web(game):
     from monster_implementation import SpinWebBehavior
     from monsters import Spider
@@ -156,7 +143,6 @@ def test_spider_bite_applies_poison(game):
     assert game.player.character.status.has_effect("Poison")
 
 
-@bug('fighter.py:80 builds Burn without duration or damage', TypeError)
 def test_fire_coated_weapon_burns_target(game):
     from item_implementation import Sword
     from item_implementation.consumables.potions.fire_potion import FirePotion
@@ -172,21 +158,18 @@ def test_fire_coated_weapon_burns_target(game):
     assert golem.character.status.has_effect("Burn")
 
 
-@bug('GetTagAtActivate was never written', AttributeError)
 def test_quaffing_an_ingredient(game):
     from item_implementation import FireLily
     lily = game.give(FireLily())
     game.player.character.quaff(lily, None, game.floor.item_map)
 
 
-@bug('character.py:125 does not pass loop to item.activate', TypeError)
 def test_activating_a_book_does_not_crash(game):
     from item_implementation.consumables.scrolls.scroll import Scroll
     scroll = game.give(Scroll(6100, "Test Scroll"))
     game.player.character.activate(scroll, game.loop)
 
 
-@bug('spell effects assume the target has a character', AttributeError)
 def test_casting_enemy_spell_at_empty_tile(make_game):
     game = make_game(debug=True)
     x, y = game.arena()
@@ -197,7 +180,6 @@ def test_casting_enemy_spell_at_empty_tile(make_game):
     assert game.state == LoopType.action
 
 
-@bug('keyboard.py:133 indexes target_current, which is now an object', TypeError)
 def test_clicking_the_map_while_targeting(make_game):
     game = make_game(debug=True)
     x, y = game.arena()
@@ -206,13 +188,11 @@ def test_clicking_the_map_while_targeting(make_game):
     assert game.loop.targets.get_target_coordinates() == (x + 1, y)
 
 
-@bug('memory.py opens data.dill without checking it exists', FileNotFoundError)
 def test_load_with_no_save_file(game, tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     game.loop.load_game()
 
 
-@bug('custom_handlers.py:30 calls get_random_position; it is get_random_location', AttributeError)
 def test_teleport_spell(game):
     from spell_system import give_spell
     game.arena()
@@ -222,13 +202,11 @@ def test_teleport_spell(game):
     assert game.player.get_location() != before
 
 
-@bug('tag_effect_definitions.py:110 tests the method instead of calling it', IndexError)
 def test_drinking_magma_when_healthy(game):
     from potion_system.tag_effect_definitions import magma_drink
     magma_drink(game.player, None)
 
 
-@bug('Armored is not exported from spell_system.status_effects', NameError)
 def test_stone_potion_effect(game):
     from potion_system.tag_effect_definitions import stone_drink
     before = game.player.get_attribute("armor")
@@ -236,18 +214,50 @@ def test_stone_potion_effect(game):
     assert game.player.get_attribute("armor") > before
 
 
-@bug('Fear and Charm call MonsterAI/Monster methods that do not exist', AttributeError)
-@pytest.mark.parametrize("status", ["fear", "charm"])
-def test_mind_status_effects(game, status):
+def test_feared_monster_runs_then_recovers(game):
     from monsters import Goblin
-    from spell_system.status_effects import StatusEffectFactory
+    from spell_system.status_effects import Fear
+    x, y = game.arena(radius=3)
+    goblin = game.spawn(Goblin())
+    calm = goblin.brain.behaviors
+    goblin.character.status.add_status_effect(Fear(3, game.player))
+    for _ in range(2):
+        game.press(".")
+    assert goblin.get_distance(x, y) > 1.5
+    for _ in range(3):
+        goblin.character.tick_all_status_effects(game.loop)
+    assert goblin.brain.behaviors is calm
+
+
+def test_charmed_monster_stops_attacking_then_recovers(game):
+    from monsters import Goblin
+    from spell_system.status_effects import Charm
     game.arena()
     goblin = game.spawn(Goblin())
-    goblin.character.status.add_status_effect(
-        StatusEffectFactory.create(status, duration=3, inflictor=game.player))
+    angry = goblin.brain
+    goblin.character.status.add_status_effect(Charm(5, game.player))
+    health = game.player.character.get_health()
+    for _ in range(3):
+        game.press(".")
+    assert game.player.character.get_health() >= health
+    for _ in range(5):
+        goblin.character.tick_all_status_effects(game.loop)
+    assert goblin.brain is angry
 
 
-@bug('player.py:346 pops from an empty path', IndexError)
+def test_dead_monster_drops_the_weapon_it_was_holding(game):
+    from item_implementation import Sword
+    from monsters import Goblin
+    game.arena()
+    goblin = game.spawn(Goblin())
+    sword = Sword()
+    goblin.inventory.get_item(sword)
+    goblin.body.equip(sword, 99)
+    goblin.character.attributes.health = 0
+    game.loop.clean_up()
+    assert sword in game.floor.item_map.get_all_entities()
+
+
 def test_smart_attack_with_unreachable_monster(game):
     from dungeon_generation.tiles import Wall
     from monsters import Goblin
@@ -262,7 +272,6 @@ def test_smart_attack_with_unreachable_monster(game):
     game.player.smart_attack(game.loop)
 
 
-@bug('behaviors.py:418 checks for None but get_weapon returns Unarmed')
 def test_kobold_second_fire_cast_does_not_drop_its_fists(game):
     from monster_implementation import BurningHandsBehavior
     from monsters import Kobold

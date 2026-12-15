@@ -1,10 +1,9 @@
 """
 Crash finder: plays random games on random floors and tallies what breaks.
 
-    python tests/soak.py              60 seconds
-    python tests/soak.py 300          5 minutes
-    python tests/soak.py 60 --bypass  step around the two crashes the test
-                                      harness also skips, to see what is behind them
+    python tests/soak.py       60 seconds
+    python tests/soak.py 300   5 minutes
+    python tests/soak.py 60 1000   60 seconds, starting from seed 1000
 
 Each line of output is one distinct crash: how many games it ended, where it
 happened, and the seed, floor and last keys that reproduce it.
@@ -52,19 +51,20 @@ def crash_site(error):
     return f"{os.path.relpath(frames[-1].filename, conftest.ROOT)}:{frames[-1].lineno}"
 
 
-def main(seconds, bypass):
+def main(seconds, first_seed=1):
     from src.core.enums import LoopType
     pdb.set_trace = _breakpoint_hit
-    engine = conftest.boot_engine(bypass_known_crashes=bypass)
+    engine = conftest.boot_engine()
     from src.core.player_config import PlayerConfig
 
     crashes, examples = collections.Counter(), {}
     games = turns = 0
     stop = time.time() + seconds
     while time.time() < stop:
+        seed = first_seed + games
         games += 1
-        random.seed(games)
-        PlayerConfig.DEBUG_MODE = games % 2 == 0  # invincible games get further
+        random.seed(seed)
+        PlayerConfig.DEBUG_MODE = seed % 2 == 0  # invincible games get further
         where, keys = "startup", []
         try:
             game = conftest.Game(engine)
@@ -81,7 +81,7 @@ def main(seconds, bypass):
         except Exception as error:
             key = f"{type(error).__name__}: {str(error)[:70]}  at {crash_site(error)}"
             crashes[key] += 1
-            examples.setdefault(key, f"seed {games}, {where}, last keys {' '.join(keys[-5:])}")
+            examples.setdefault(key, f"seed {seed}, {where}, last keys {' '.join(keys[-5:])}")
 
     print(f"\n{games} games, {turns} turns, {sum(crashes.values())} games ended in a crash")
     for key, count in crashes.most_common():
@@ -90,5 +90,4 @@ def main(seconds, bypass):
 
 
 if __name__ == "__main__":
-    args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    sys.exit(main(float(args[0]) if args else 60, "--bypass" in sys.argv))
+    sys.exit(main(*map(int, sys.argv[1:] or ["60"])))

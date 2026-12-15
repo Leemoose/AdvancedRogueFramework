@@ -77,11 +77,12 @@ class Character():
             damage = 0
         self.attributes.change_health(-damage)
         if not self.is_alive():
-            #if hasattr(dealer, "experience"): # acts as a check for it its a player
-            dealer.statistics.add_killed_monster(self.parent)
-            dealer.gain_experience(self.attributes.get_experience_given())
-            logger.debug(f"Experience given: {self.attributes.get_experience_given()}")
-            logger.debug(f"Dealer experience now: {dealer.character.attributes.get_experience()}")
+            # The dealer may be a monster, or None for damage nobody caused
+            if dealer is not None and dealer.has_trait("player"):
+                dealer.statistics.add_killed_monster(self.parent)
+                dealer.gain_experience(self.attributes.get_experience_given())
+                logger.debug(f"Experience given: {self.attributes.get_experience_given()}")
+                logger.debug(f"Dealer experience now: {dealer.character.attributes.get_experience()}")
         return self.is_alive()
 
 
@@ -122,7 +123,7 @@ class Character():
 
     def activate(self, item, loop):
         if item.consumeable:
-            item.activate(self.parent)
+            item.activate(self.parent, loop)
             self.change_energy(-self.action_costs["activate"])
             return True
 

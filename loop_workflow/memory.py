@@ -1,3 +1,4 @@
+import os
 import dill
 from logging_config import get_logger
 
@@ -45,6 +46,9 @@ class Memory():
                 dill.dump(save, f)
         except Exception as ex:
             logger.error("Error during pickling object (Possibly unsupported): %s", ex)
+
+    def has_save(self):
+        return os.path.exists("data.dill")
 
     def load_objects(self):
         logger.debug("load_objects() called")

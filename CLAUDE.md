@@ -17,9 +17,7 @@ Run the tests and a 60 second soak before pushing anything that touches the game
 
 `tests/conftest.py` runs the real `roguewriting.py` startup with no window, then drives the real `Loops`. Nothing is mocked. `game.press("o")` runs a frame, `game.arena()` clears a room, `game.spawn(Goblin())` puts a monster beside the player.
 
-`tests/test_known_bugs.py` has one test per known bug, marked `@bug("where it is")`. They fail today on purpose. When you fix one, the run fails with XPASS(strict): delete its `@bug` line and the test becomes a regression test. New bug: write the failing test first.
-
-The harness steps around two crashes so other tests can run (missing sprites and the `old.effects` import). Delete each bypass in `boot_engine` once its bug is fixed.
+`tests/test_known_bugs.py` has one test per bug found. Those marked `@bug("where it is")` are not fixed yet and fail on purpose. When you fix one, the run fails with XPASS(strict): delete its `@bug` line and the test becomes a regression test. New bug: write the failing test first.
 
 ## Where things live
 
@@ -55,8 +53,9 @@ The harness steps around two crashes so other tests can run (missing sprites and
 - Do not remove from a list while looping over it. `get_inventory()` and `get_status_effects()` return the live list.
 - `change_action_cost(action, n)` adds n. It does not set.
 - Saves pickle the whole object graph, so renaming or moving a class breaks existing saves.
-- Spawn tables build monsters at import time, before startup code has run.
+- Spawn tables build monsters at import time, before startup code has run. The spell registry loads itself on first use for this reason.
+- Terrain and weapons store status effect classes. Build them with `StatusEffectFactory.create_from_class`, since constructors take different arguments. A new effect needs an entry in the factory.
 
 ## Plans
 
-`Notes/code_review_2026-12-14.md` has the ranked bugs and the staged cleanup plan. Keep every gameplay feature when simplifying.
+`Notes/code_review_2026-12-14.md` has the ranked bugs, which are fixed, and the staged cleanup plan. Keep every gameplay feature when simplifying.

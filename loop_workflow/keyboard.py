@@ -129,14 +129,12 @@ class Keyboard():
 
 
     def targetting_mouse_to_keyboard(self, loop, x_tile, y_tile):
-        if loop.generator.tile_map.in_map(x_tile, y_tile):
-            if x_tile != loop.targets.target_current[0] or y_tile != loop.targets.target_current[1]:
-                if loop.generator.tile_map.get_passable(x_tile, y_tile):
-                    loop.targets.target_current = (x_tile, y_tile)
-                    loop.add_target((x_tile, y_tile))
-                    loop.update_screen = True
-            else:
-                return "return"
+        """Click a tile to target it, click it again to confirm."""
+        if (x_tile, y_tile) == tuple(loop.targets.get_target_coordinates()):
+            self.set_next_key("return")
+        elif loop.targets.can_target(x_tile, y_tile):
+            loop.targets.set_target((x_tile, y_tile))
+            loop.update_screen = True
 
     def get_has_queue(self):
         return len(self.key_queue) > 0

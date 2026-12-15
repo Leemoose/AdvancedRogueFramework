@@ -78,6 +78,15 @@ class MonsterAI:
         """Get behavior by name for dynamic modification."""
         return self._behavior_map.get(name)
 
+    def start_fleeing(self):
+        """Run from the player above all else, until stop_fleeing."""
+        self._calm_behaviors = self.behaviors
+        self.behaviors = [FleeBehavior(tendency=(1000, 0))] + [
+            b for b in self.behaviors if b.name != "flee"]
+
+    def stop_fleeing(self):
+        self.behaviors = self._calm_behaviors
+
     # Legacy compatibility methods
     def set_tendency(self, name, value):
         if b := self._behavior_map.get(name):
@@ -408,14 +417,15 @@ class BurningHandsBehavior(Behavior):
         monster = ai.parent
         has_mana = monster.character.get_mana() > 5
         in_melee = monster.get_distance(loop.player.get_x(), loop.player.get_y()) < 1.5
+        spell_ready = monster.mage.known_spells and monster.mage.known_spells[0].is_ready()
 
-        if has_mana and in_melee:
+        if has_mana and in_melee and spell_ready:
             return self.randomize()
         return -1
 
     def execute(self, ai, loop):
         monster = ai.parent
-        if monster.body.get_weapon() is not None:
+        if monster.body.get_weapon() is not monster.body.unarmed:
             monster.inventory.do_drop(monster.body.get_weapon(), loop.generator.item_map)
         monster.mage.cast_spell(0, loop.player, loop)
 

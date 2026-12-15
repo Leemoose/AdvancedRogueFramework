@@ -56,8 +56,6 @@ def place_pack(dungeongenerator, pack):
                     break
 
     for i, monster in enumerate(pack):
-        if i >= len(locations):
-            import pdb; pdb.set_trace()
         x, y = locations[i]
         dungeongenerator.place_monster_at_location(monster, x, y)
     logger.debug("Pack placed successfully")

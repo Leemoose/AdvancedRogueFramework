@@ -78,6 +78,9 @@ class SpellRegistry:
 
     def get_spell_data(self, spell_id: str) -> Optional[SpellData]:
         """Get spell data by ID."""
+        if not self._spells:
+            # Monsters are built while the spawn tables import, before startup loads the spells
+            self.load_spells()
         return self._spells.get(spell_id)
 
     def create_spell(self, spell_id: str, caster, **overrides) -> Optional[Spell]:
