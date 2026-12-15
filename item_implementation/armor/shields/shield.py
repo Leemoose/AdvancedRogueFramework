@@ -10,7 +10,7 @@ class Shield(Armor):
         self.slot = "hand_slot"
         self.traits["shield"] = True
         self.description = "A shield that you can use to block things."
-        self.stats = statUpgrades(base_end=1, max_end=3, base_arm=1, max_arm=6)
+        self.stats = statUpgrades(base_arm=1, max_arm=6)
 
     def level_up(self):
         self.enchant()

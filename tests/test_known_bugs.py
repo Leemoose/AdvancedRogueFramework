@@ -410,14 +410,31 @@ def test_second_helmet_replaces_the_first(game):
     assert game.player.get_attribute("armor") == one
 
 
-@pytest.mark.parametrize("name", ["Shield", "Ring", "Amulet", "Gloves", "Pants", "Helmet"])
-def test_every_worn_item_gives_something(game, name):
+@pytest.mark.parametrize("name", ["Shield", "Gloves", "Pants", "Helmet"])
+def test_every_armor_piece_gives_something(game, name):
     import item_implementation
     item = game.give(getattr(item_implementation, name)())
     stats = ("strength", "endurance", "armor", "max_health")
     before = [game.player.get_attribute(stat) for stat in stats]
     game.player.do_equip(item)
     assert [game.player.get_attribute(stat) for stat in stats] != before
+
+
+def test_basic_shield_gives_armor_only(game):
+    from item_implementation import Shield
+    shield = game.give(Shield())
+    armor, endurance = game.player.get_attribute("armor"), game.player.get_attribute("endurance")
+    game.player.do_equip(shield)
+    assert game.player.get_attribute("armor") > armor
+    assert game.player.get_attribute("endurance") == endurance
+
+
+@pytest.mark.parametrize("name", ["Ring", "Amulet"])
+def test_plain_rings_and_amulets_have_no_stats(game, name):
+    """They get specific abilities later, so the base classes stay plain."""
+    import item_implementation
+    item = game.give(getattr(item_implementation, name)())
+    assert not any(item.stats.GetStatsForLevel(item.level))
 
 
 def test_removing_armor_at_low_health_does_not_kill(game):

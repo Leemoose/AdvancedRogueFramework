@@ -1,5 +1,4 @@
 from item_implementation.equipment import Equipment
-from item_implementation.statupgrade import statUpgrades
 
 
 """
@@ -16,7 +15,6 @@ class Ring(Equipment):
         self.action_description = "Power courses through your hands"
         self.traits["ring"] = True
         self.slot = "ring_slot"
-        self.stats = statUpgrades(base_str=2, max_str=2)
 #
 # class RingOfSwiftness(Ring):
 #     def __init__(self, render_tag):
