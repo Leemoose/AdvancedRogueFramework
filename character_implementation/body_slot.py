@@ -111,7 +111,7 @@ class Body():
             if item.attached_skill_exists:
                 self.parent.character.add_skill(item.attached_skill(self.parent))
             logger.info(f"Equipped {item.name if hasattr(item, 'name') else item} to {slot}")
-            # item.activate(self.parent)
+            item.activate(self.parent)
         else:
             logger.debug(f"Cannot equip {item.name if hasattr(item, 'name') else item} - insufficient strength")
 
@@ -133,6 +133,8 @@ class Body():
                 for slot in range(self.num_total_equipment_slots("ring_slot") - 1):
                     self.equipment_slots["ring_slot"][slot] = self.equipment_slots["ring_slot"][slot + 1]
                 self.equipment_slots["ring_slot"][-1] = None
+        elif self.get_num_free_equipment_slots(item.get_slot()) == 0:
+            self.unequip(self.get_in_slot(item.get_slot()))
 
 
     def unequip(self, item):

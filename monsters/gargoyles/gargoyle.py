@@ -36,10 +36,7 @@ class Gargoyle(Monster):
                        {'duration': 3}  # 3 turn stun
                    ])
 
-        self.strength = 2
-        self.dexterity = 0
-        self.endurance = 6
-        self.intelligence = 5
+        self.set_stats(strength=2, endurance=6, intelligence=5)
 
         # Stone creature - armored
         self.character.attributes.change_armor(3)

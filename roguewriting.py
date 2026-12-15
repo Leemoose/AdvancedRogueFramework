@@ -5,6 +5,7 @@ import loops as L
 import static_configs
 from spell_system import initialize_spell_system
 from potion_system import tag_manager as tags
+from potion_system.tag_effect_definitions import register_all_tag_effects
 
 import warnings
 warnings.filterwarnings("ignore", category=UserWarning, module = "PIL.PNGImagePlugin")
@@ -18,6 +19,7 @@ initialize_spell_system()
 
 # Initialize Tag system - adds default tag combos to test
 tags.InitPotionTags()
+register_all_tag_effects()
 
 # Quick test of the tag updates! Adding Fire, Water, and Stone - Fire + Water is higher prio so it should result in Steam, Stone
 tagTest = [tags.PotionTag.Fire, tags.PotionTag.Water, tags.PotionTag.Stone]

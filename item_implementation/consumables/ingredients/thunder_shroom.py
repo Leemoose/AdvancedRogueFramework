@@ -10,8 +10,3 @@ class ThunderShroom(Ingredient):
         self.description = "A small mushroom that crackles with static electricity. It has a tingly taste."
         self.rarity = "Common"
         self.action_description = "High chance of lightning based effects, with a small chance of water based effects"
-
-    def activate_once(self, entity):
-        tag = self.GetTagAtActivate()
-        
-        # TODO: apply whatever tag we pull

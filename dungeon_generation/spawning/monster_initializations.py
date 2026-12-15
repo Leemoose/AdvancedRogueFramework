@@ -42,7 +42,7 @@ MonsterSpawns.append(MonsterSpawnParams(Kobold(), minFloor=3, maxFloor=7))
 MonsterSpawns.append(MonsterSpawnParams(Orc(), minFloor=4, maxFloor=8))
 
 # Goblin elites - floor 4-7
-MonsterSpawns.append(MonsterSpawnParams(Hobgoblin(), group="goblins", minFloor=4, maxFloor=7, rarity="Uncommon"))
+MonsterSpawns.append(MonsterSpawnParams(Hobgoblin(), group="goblins", minFloor=4, maxFloor=7, rarity="Rare"))
 MonsterSpawns.append(MonsterSpawnParams(GoblinShaman(), group="goblins", minFloor=5, maxFloor=8, rarity="Rare"))
 
 # Stone creatures - floor 5-8

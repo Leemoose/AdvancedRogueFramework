@@ -17,6 +17,8 @@ from .invincible import Invincible
 from .sleep import Sleep
 from .armored import Armored
 from .silence import Silence
+from .regeneration import Regeneration
+from .summoned import Summoned
 from .status_factory import StatusEffectFactory
 
 __all__ = [
@@ -40,6 +42,8 @@ __all__ = [
     'Sleep',
     'Armored',
     'Silence',
+    'Regeneration',
+    'Summoned',
     # Factory
     'StatusEffectFactory',
 ]

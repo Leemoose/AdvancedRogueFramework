@@ -30,7 +30,6 @@ class Equipment(Item):
     def deactivate(self, entity):
         if self.bonus_max_health > 0:
             entity.character.change_max_health(-self.bonus_max_health)
-            entity.character.health = max(1, entity.character.health)
         self.wearer = None
         self.remove_stats(entity)
 
@@ -58,11 +57,11 @@ class Equipment(Item):
 
     def remove_stats(self, entity):
         (str, dex, intl, end, arm) = self.stats.GetStatsForLevel(self.level)
-        entity.change_attribute("Strength", str)
-        entity.change_attribute("Intelligence", intl)
-        entity.change_attribute("Endurance", end)
-        entity.change_attribute("Dexterity", dex)
-        entity.change_attribute("Armor", arm)
+        entity.change_attribute("Strength", -str)
+        entity.change_attribute("Intelligence", -intl)
+        entity.change_attribute("Endurance", -end)
+        entity.change_attribute("Dexterity", -dex)
+        entity.change_attribute("Armor", -arm)
 
     def can_be_equipped(self, entity):
         return self.equipable and entity.get_attribute("Strength") >= self.required_strength

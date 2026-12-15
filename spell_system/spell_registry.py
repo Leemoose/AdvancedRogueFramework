@@ -121,6 +121,8 @@ class SpellRegistry:
                 if i < len(effects_overrides) and effects_overrides[i]:
                     # Merge override params with existing
                     new_params = dict(effect.params)
+                    # Numbers given here are exact, so intelligence does not add to them
+                    new_params['scales_with_intelligence'] = False
                     new_params.update(effects_overrides[i])
                     new_effects.append(EffectData(type=effect.type, params=new_params))
                 else:

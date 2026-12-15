@@ -28,10 +28,7 @@ class InsectNest(Monster):
         # Cannot move
         self.character.movable = False
 
-        self.strength = 0
-        self.dexterity = 0
-        self.endurance = 5
-        self.intelligence = 0
+        self.set_stats(endurance=5)
 
         self.traits["insect_nest"] = True
         self.traits["structure"] = True
@@ -55,7 +52,8 @@ class InsectNest(Monster):
         location = loop.generator.get_nearest_empty_tile(self.get_location())
         if location is not None:
             hornet = Hornet()
-            loop.generator.summoner.append((hornet, location[0], location[1]))
+            hornet.character.status.set_awake(True)
+            loop.generator.place_monster_at_location(hornet, *location)
             loop.add_message(f"A hornet emerges from the {self.name}!")
 
         return self.fighter.do_defend()

@@ -28,10 +28,7 @@ class Treant(Monster):
         # Very slow movement
         self.character.change_action_cost("move", 150)
 
-        self.strength = 10
-        self.dexterity = 1
-        self.endurance = 12
-        self.intelligence = 4
+        self.set_stats(strength=10, dexterity=1, endurance=12, intelligence=4)
 
         # Heavy wooden armor
         self.character.attributes.change_armor(12)

@@ -48,7 +48,10 @@ Run the tests and a 60 second soak before pushing anything that touches the game
 
 - `PlayerConfig.DEBUG_MODE` is True in the repo. The player cannot die, which hides real bugs. Test with it False.
 - Adding content takes several separate registrations, and a missed one is silent or crashes later: class, sprite ID in `static_configs.py`, spawn list, package `__init__`, and for potions the tag effects.
-- Monster strength and the like must be set on `self.character.attributes`. Setting `self.strength` does nothing.
+- Set monster strength and the like with `self.set_stats(strength=3, ...)`. Setting `self.strength` does nothing. Health is the number passed to `__init__`.
+- Numbers in a monster's `effects_overrides` are exact. Intelligence only scales a spell's default numbers.
+- Every potion tag needs a row in `TAG_EFFECTS` (`potion_system/tag_effect_definitions.py`) with drink, throw and apply effects. A test checks all of them.
+- An action the player cannot take while stunned must still spend energy, or no time passes and the stun never ends.
 - `TrackingMap` grids hold integer IDs. Use `place_thing` and `remove_thing`, never `place_entity(x, y, the_object)`.
 - Do not remove from a list while looping over it. `get_inventory()` and `get_status_effects()` return the live list.
 - `change_action_cost(action, n)` adds n. It does not set.
@@ -58,4 +61,4 @@ Run the tests and a 60 second soak before pushing anything that touches the game
 
 ## Plans
 
-`Notes/code_review_2026-12-14.md` has the ranked bugs, which are fixed, and the staged cleanup plan. Keep every gameplay feature when simplifying.
+`Notes/code_review_2026-12-14.md` has the ranked bugs, which of them are fixed, and the staged cleanup plan. Keep every gameplay feature when simplifying.

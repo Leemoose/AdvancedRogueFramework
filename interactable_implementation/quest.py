@@ -67,7 +67,8 @@ class Quest:
         Returns:
             bool: True if quest is complete
         """
-        return self.level > len(self.descriptions)
+        # The last stage is "return to the quest giver"
+        return self.level >= len(self.descriptions)
 
     def give_reward(self, loop):
         """

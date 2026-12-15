@@ -28,10 +28,7 @@ class Golem(Monster):
         # Very slow movement
         self.character.change_action_cost("move", 200)
 
-        self.strength = 6
-        self.dexterity = 0
-        self.endurance = 8
-        self.intelligence = 2
+        self.set_stats(strength=6, endurance=8, intelligence=2)
 
         # Stone construct - heavily armored (increased from 5)
         self.character.attributes.change_armor(8)

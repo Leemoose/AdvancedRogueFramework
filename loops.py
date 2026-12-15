@@ -786,6 +786,19 @@ class Loops:
     # TARGETING HELPERS
     # =========================================================================
 
+    def start_casting(self, spell):
+        """Cast one of the player's spells, asking for a target first if it needs one."""
+        if not spell.castable():
+            self.add_message(f"You can't cast {spell.name} right now.")
+        elif not spell.targetted:
+            self.player.mage.cast(spell, self.player, self)
+        else:
+            spell_range = None if spell.range == -1 else spell.range
+            self.targets.set_target_range(self.player.get_location(), spell_range)
+            self.targets.set_queued_action(
+                lambda target, loop: self.player.mage.cast(spell, target, loop))
+            self.start_targetting(start_on_player=not spell.targets_monster)
+
     def start_targetting(self, start_on_player=False):
         """
         Enter targeting mode for selecting a target.

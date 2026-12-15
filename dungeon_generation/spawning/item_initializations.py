@@ -19,7 +19,7 @@ from item_implementation import (
     # Consumables
     HealthPotion, MightPotion,
     # Ingredients
-    FireLily, RockVine,
+    FireLily, RockVine, AquaAlgae, BlessedClover, ThunderShroom,
 )
 from .spawn_params import ItemSpawnParams
 
@@ -55,6 +55,9 @@ SPAWN_CONFIG = [
     # INGREDIENTS
     (FireLily, None,   1, 10),  # basic fire tag ingredient
     (RockVine,  None, 1, 10),  # basic stone tag ingredient
+    (AquaAlgae,     None, 1, 10),  # basic water tag ingredient
+    (BlessedClover, None, 1, 10),  # healing ingredient
+    (ThunderShroom, None, 3, 10),  # lightning tag ingredient, floor 3+
 ]
 
 

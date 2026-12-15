@@ -33,10 +33,7 @@ class GoblinShaman(Monster):
                    cost=5,
                    range=4)
 
-        self.strength = 1
-        self.dexterity = 1
-        self.endurance = 1
-        self.intelligence = 5
+        self.set_stats(strength=1, dexterity=1, endurance=1, intelligence=5)
 
         self.traits["goblin"] = True
         self.traits["shaman"] = True

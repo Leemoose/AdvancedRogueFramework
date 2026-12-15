@@ -10,8 +10,3 @@ class BlessedClover(Ingredient):
         self.description = "A small clover that heals you when eating, a commmon ingredient in healing potions"
         self.rarity = "Common"
         self.action_description = "Guaranteed chance of healing"
-
-    def activate_once(self, entity):
-        tag = self.GetTagAtActivate()
-        
-        # TODO: apply whatever tag we pull

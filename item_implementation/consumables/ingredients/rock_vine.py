@@ -10,8 +10,3 @@ class RockVine(Ingredient):
         self.description = "A rough looking vine with a tough stone-like exterior"
         self.rarity = "Common"
         self.action_description = "High chance of stone based effects, with a small chance of fire based effects"
-
-    def activate_once(self, entity):
-        tag = self.GetTagAtActivate()
-        
-        # TODO: apply whatever tag we pull

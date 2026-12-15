@@ -28,10 +28,7 @@ class Leviathan(Monster):
         # Water monster AI
         self.brain = MonsterAI(self, create_water_monster_behaviors())
 
-        self.strength = 15
-        self.dexterity = 6
-        self.endurance = 10
-        self.intelligence = 4
+        self.set_stats(strength=15, dexterity=6, endurance=10, intelligence=4)
 
         self.traits["leviathan"] = True
         self.traits["water"] = True

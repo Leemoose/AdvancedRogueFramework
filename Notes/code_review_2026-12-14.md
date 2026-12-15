@@ -36,7 +36,9 @@ After the fixes, 587 random games (145,119 turns) ran with no crash. The list de
     - Tab-attack with no path to the monster
     - anything dying to a burn nobody caused
 
-## Features that silently do nothing
+## Features that silently do nothing (fixed on branch fix-silent-features)
+
+The list describes the code as reviewed. Two parts remain: every scroll class is commented out, so there are no scrolls to spawn, and creatures the player summons stand by without fighting, because there is no ally AI. After the fixes, 314 random games (78,071 turns) ran with no crash.
 
 - Armor, rings and daggers give no bonus when worn. Taking one off adds its stats, so repeating that raises stats without limit. `test_equip_unequip_cycle_leaves_stats_unchanged`
 - Health and Might potions do nothing. Potions and scrolls never spawn, because the spawner still looks for "Potiorb" and "Scrorb".
@@ -49,6 +51,8 @@ After the fixes, 587 random games (145,119 turns) ran with no crash. The list de
 - Hobgoblins never spawn.
 
 ## Wrong results
+
+Three of these were fixed along with the features above: raising a stat lowering max health, quickcast, and the thrown equipped weapon.
 
 - Raising a stat can lower max health.
 - A new game after dying keeps the dead player and their items.

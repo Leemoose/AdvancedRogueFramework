@@ -10,6 +10,7 @@ To add a new custom handler:
 """
 
 from logging_config import get_logger
+from ..status_effects import Summoned
 
 logger = get_logger(__name__)
 
@@ -138,19 +139,35 @@ def aoe_damage(context, params) -> bool:
 
 def summon_creature(context, params) -> bool:
     """
-    Summon a creature near the caster.
+    Summon a creature on or beside the target tile.
 
     Params:
         creature_type: Type of creature to summon
         duration: How long the summon lasts (turns)
-    """
-    creature_type = params.get('creature_type', 'goblin')
-    duration = params.get('duration', 10)
 
-    # This would need integration with the monster spawning system
-    # Placeholder implementation
-    context.add_message(f"You summon a {creature_type}!")
-    logger.info(f"Summon creature not fully implemented: {creature_type}")
+    Summons give no experience or gold. Those called by the player do not attack
+    them, but do not fight for them either: that needs an ally AI.
+    """
+    from monsters import Goblin, Golem, Skeleton
+    creatures = {'goblin': Goblin, 'skeleton': Skeleton, 'golem': Golem}
+
+    creature_type = params.get('creature_type', 'goblin')
+    target = context.target
+    location = target if isinstance(target, tuple) else target.get_location()
+    location = context.loop.generator.get_nearest_empty_tile(location)
+    if creature_type not in creatures or location is None:
+        context.add_message("Nothing answers the call.")
+        return False
+
+    creature = creatures[creature_type]()
+    creature.inventory.change_gold_amount(-creature.inventory.get_gold())
+    creature.character.attributes.experience_given = 0
+    creature.character.status.set_awake(True)
+    creature.character.status.add_status_effect(Summoned(params.get('duration', 10)))
+    if context.caster.has_trait("player"):
+        creature.make_friendly()
+    context.loop.generator.place_monster_at_location(creature, *location)
+    context.add_message(f"{context.caster.name} summons a {creature_type}!")
     return True
 
 

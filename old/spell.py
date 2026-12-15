@@ -124,6 +124,10 @@ class Spell:
 
         Returns True if cast succeeded, False otherwise.
         """
+        if self.targets_monster and not hasattr(target, "character"):
+            loop.add_message("There is nothing there to target.")
+            return False
+
         if not self.castable(target):
             loop.add_message("You were unable to cast the spell.")
             return False
@@ -139,10 +143,6 @@ class Spell:
         This is where the magic happens - we iterate through all effects
         defined in the spell data and execute them.
         """
-        if self.targets_monster and not hasattr(target, "character"):
-            loop.add_message("There is nothing there to target.")
-            return False
-
         # Deduct mana cost
         self.caster.character.change_mana(-self.cost)
 

@@ -17,9 +17,8 @@ class FirePotion(Potion):
         loop.add_message(f"The {self.name} shatters on the ground!", (200, 200, 200))
         tile.add_terrain(Fire(duration=10))
 
-    def activate(self, entity, loop=None):
+    def activate_once(self, entity):
         entity.character.status.add_status_effect(HealthBump(10))
-        super().activate(entity, loop)
 
     def apply_to_equipment(self, equipment, loop):
         loop.add_message(f"You apply the {self.name} to your {equipment.name}!", (200, 200, 200))
@@ -29,4 +28,5 @@ class FirePotion(Potion):
             equipment.add_on_damage_effect(Burn)
         else:
             equipment.bonus_max_health += 10
-            loop.player.character.change_max_health(10)
+            if equipment.equipped:
+                loop.player.character.change_max_health(10)

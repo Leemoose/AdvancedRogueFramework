@@ -7,13 +7,13 @@ class ItemSpawner():
     def __init__(self, ItemSpawns):
         self.ItemSpawns = ItemSpawns
         self.commonEquip = [i for i in self.ItemSpawns if i.item.rarity == "Common" and i.item.equipable]
-        self.commonPotiorbs = [i for i in self.ItemSpawns if i.item.rarity == "Common" and i.item.equipment_type == "Potiorb"]
-        self.commonScrorbs = [i for i in self.ItemSpawns if i.item.rarity == "Common" and i.item.equipment_type == "Scrorb"]   
+        self.commonPotiorbs = [i for i in self.ItemSpawns if i.item.rarity == "Common" and i.item.has_trait("potion")]
+        self.commonScrorbs = [i for i in self.ItemSpawns if i.item.rarity == "Common" and i.item.has_trait("scroll")]   
         self.rareEquip = [i for i in self.ItemSpawns if i.item.rarity == "Rare" and i.item.equipable]
-        self.rarePotiorbs = [i for i in self.ItemSpawns if i.item.rarity == "Rare" and i.item.equipment_type == "Potiorb"]
-        self.rareScrorbs = [i for i in self.ItemSpawns if i.item.rarity == "Rare" and i.item.equipment_type == "Scrorb"]
+        self.rarePotiorbs = [i for i in self.ItemSpawns if i.item.rarity == "Rare" and i.item.has_trait("potion")]
+        self.rareScrorbs = [i for i in self.ItemSpawns if i.item.rarity == "Rare" and i.item.has_trait("scroll")]
         self.legendaryEquip = [i for i in self.ItemSpawns if i.item.rarity == "Legendary" and i.item.equipable]
-        self.legendaryScrorbs = [i for i in self.ItemSpawns if i.item.rarity == "Legendary" and i.item.equipment_type == "Scrorb"]
+        self.legendaryScrorbs = [i for i in self.ItemSpawns if i.item.rarity == "Legendary" and i.item.has_trait("scroll")]
         self.ExtraCommon = [i for i in self.ItemSpawns if i.item.rarity == "Extra Common"]
         self.commonCorpse = [i for i in self.ItemSpawns if i.item.has_trait("corpse")]
         self.commonIngredients = [i for i in self.ItemSpawns if i.item.rarity == "Common" and i.item.has_trait("ingredient")]
@@ -121,10 +121,10 @@ class ItemSpawner():
                     item_spawn = random.choice(commonPotiorbsAtDepth)
                     item = item_spawn.GetFreshCopy()
                     items.append(item)
-                # else:
-                #     item_spawn = random.choice(rarePotiorbsAtDepth)
-                #     item = item_spawn.GetFreshCopy()
-                #     items.append(item)
+                elif len(rarePotiorbsAtDepth) > 0:
+                    item_spawn = random.choice(rarePotiorbsAtDepth)
+                    item = item_spawn.GetFreshCopy()
+                    items.append(item)
         # for i in range(distribution.countScrorbs(depth)):
         #     rarity = random.random()
         #     if rarity < distribution.scrorbs[depth-1][0]:

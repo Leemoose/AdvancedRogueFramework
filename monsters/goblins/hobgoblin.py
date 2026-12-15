@@ -37,10 +37,7 @@ class Hobgoblin(Monster):
                        {'amount': 15}  # damage amount
                    ])
 
-        self.strength = 5
-        self.dexterity = 5
-        self.endurance = 3
-        self.intelligence = 4
+        self.set_stats(strength=5, dexterity=5, endurance=3, intelligence=4)
 
         self.traits["goblin"] = True
         self.traits["hobgoblin"] = True

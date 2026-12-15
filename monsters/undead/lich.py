@@ -10,9 +10,6 @@ class Lich(Monster):
         self.skills = []
         give_spell(self, 'sap_vitality', cooldown=5, cost=3, range=5,
                    effects_overrides=[{'amount': 3}])
-        self.endurance = 0
-        self.strength = 0
-        self.dexterity = 0
-        self.intelligence = 10
+        self.set_stats(intelligence=10)
         self.description = "The king of the dead"
         self.traits["lich"] = True

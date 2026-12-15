@@ -85,21 +85,9 @@ class SpellIndividualState(GameState):
 
     def _cast_spell(self, player, skill_num):
         """Attempt to cast the spell, entering targeting if needed."""
-        spell = player.mage.known_spells[skill_num]
-
-        if not spell.targetted:
-            # Non-targeted spell: cast immediately if possible
-            if spell.castable(player):
-                logger.debug("Casted a spell.")
-                player.cast_spell(skill_num, player, self.loop)
-            else:
-                self.loop.add_message(f"You can't cast {spell.name} right now.")
-            self.loop.current_spell = None
-        else:
-            # Targeted spell: enter targeting mode
-            self.loop.start_targetting(start_on_player=(not spell.targets_monster))
-            self.loop.targets.store_skill(skill_num, spell, player.character)
-            self.loop.current_spell = None
+        self._change_state(LoopType.action)
+        self.loop.start_casting(player.mage.known_spells[skill_num])
+        self.loop.current_spell = None
 
 
 class QuickcastState(GameState):

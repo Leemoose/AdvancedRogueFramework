@@ -27,10 +27,6 @@ class Dummy(Monster):
         self.brain = MonsterAI(self, create_dummy_behaviors())
 
         # Dummy has no stats
-        self.strength = 0
-        self.dexterity = 0
-        self.endurance = 0
-        self.intelligence = 0
 
         # High health regeneration - repairs itself if not one-shot
         self.character.health_regen = 50

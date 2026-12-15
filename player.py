@@ -138,14 +138,17 @@ class Player(Objects):
 
     def attack(self, defender, loop):
         if defender.has_trait("monster"):
-            if self.character.can_take_action() and self.get_distance(defender.get_x(), defender.get_y()) <= self.fighter.get_range():
+            if not self.character.can_take_action():
+                self.spend_energy("attack")  # the turn is lost, so the stun can wear off
+                loop.add_message("You cannot currently take actions")
+            elif self.get_distance(defender.get_x(), defender.get_y()) <= self.fighter.get_range():
                 self.spend_energy("attack")
                 #Set target to the defender
                 damage = self.fighter.do_attack(defender, loop)
                 self.statistics.add_attack_details(damage)
                 loop.add_message(f"The player attacked for {damage} damage", (220,20,60))
             else:
-                loop.add_message("You cannot currently take actions")
+                loop.add_message("That is out of range")
 
     def autopath(self, loop):
         logger.debug("Beginning autopath")
@@ -436,6 +439,8 @@ class Player(Objects):
     def do_throw(self, target, loop):
         item = self.inventory.hotkey_item
         if self.character.can_throw(item):
+            if item.equipable and item.equipped:
+                self.do_unequip(item)
             self.spend_energy("throw")
             x, y = loop.targets.get_target_coordinates()
             item.throw(x, y, loop)

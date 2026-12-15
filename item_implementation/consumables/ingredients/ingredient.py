@@ -1,6 +1,7 @@
 from typing import Dict
 import random
 from potion_system import PotionTag
+from potion_system.tag_effects import TagEffectRegistry, UsageContext
 from item_implementation.items import Item
 
 class Ingredient(Item):
@@ -76,7 +77,9 @@ class Ingredient(Item):
         return random.choices(self.tagNames, weights=self.tagProbs)[0]
 
     def activate(self, entity, loop=None):
-        self.activate_once(entity)
+        """Eating an ingredient raw gives the effect of one of its tags."""
+        tag = self.GetTagAtActivate()
+        TagEffectRegistry.apply_effects([tag], UsageContext.DRINK, entity, loop)
         self.stacks -= 1
         if self.stacks == 0:
             self.destroy = True

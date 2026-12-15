@@ -115,9 +115,9 @@ class Character():
 
               #  loop.add_message(message)
 
-    def quaff(self, potion, item_dict, item_map):
+    def quaff(self, potion, item_dict, item_map, loop=None):
         if potion.consumeable and potion.equipment_type == "Potion":
-            potion.activate(self.parent)
+            potion.activate(self.parent, loop)
             self.change_energy(-self.action_costs["quaff"])
             return True
 

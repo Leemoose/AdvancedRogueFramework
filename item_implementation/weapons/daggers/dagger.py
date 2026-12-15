@@ -15,13 +15,14 @@ class Dagger(Weapon):
 
     def activate(self, entity):
         self.wearer = entity
-        self.diff_action_cost = max(entity.get_action_cost("attack") - self.attack_cost,
-                                    (entity.get_action_cost("attack")) / 2)
-        entity.character.change_action_cost("attack", entity.get_action_cost("attack") - self.diff_action_cost)
+        # Never more than twice as fast, however cheap attack_cost is
+        cost = entity.character.get_action_cost("attack")
+        self.diff_action_cost = max(0, min(cost - self.attack_cost, cost / 2))
+        entity.character.change_action_cost("attack", -self.diff_action_cost)
 
     def deactivate(self, entity):
         self.wearer = None
-        entity.character.change_action_cost("attack", entity.get_action_cost("attack") + self.diff_action_cost)
+        entity.character.change_action_cost("attack", self.diff_action_cost)
         self.diff_action_cost = 0
 
     def level_up(self):

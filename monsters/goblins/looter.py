@@ -29,7 +29,7 @@ class Looter(Goblin):
         self.character.action_costs["move"] = 25
         self.character.action_costs["grab"] = 1
 
-        self.dexterity = 8
+        self.set_stats(dexterity=8)
 
         self.traits["looter"] = True
 

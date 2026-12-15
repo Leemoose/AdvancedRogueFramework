@@ -28,10 +28,7 @@ class Minotaur(Monster):
         # Slow but powerful
         self.character.change_action_cost("move", 120)
 
-        self.strength = 8
-        self.dexterity = 2
-        self.endurance = 5
-        self.intelligence = 0
+        self.set_stats(strength=8, dexterity=2, endurance=5)
 
         self.traits["minotaur"] = True
         self.traits["beast"] = True

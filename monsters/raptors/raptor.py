@@ -28,10 +28,7 @@ class Raptor(Monster):
         # Very fast movement
         self.character.change_action_cost("move", 50)
 
-        self.strength = 5
-        self.dexterity = 12
-        self.endurance = 2
-        self.intelligence = 3
+        self.set_stats(strength=5, dexterity=12, endurance=2, intelligence=3)
 
         self.traits["raptor"] = True
         self.traits["beast"] = True

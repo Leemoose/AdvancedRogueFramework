@@ -7,8 +7,5 @@ class Orc(Monster):
         self.brain = MonsterAI(self, create_orc_behaviors())
         self.character.skills = []
         self.description = "Hailing from the brutal and war-torn realms beyond the rifts, the Orc is a towering brute with muscles rippling beneath its coarse, green skin. Adorned in crude armor fashioned from bones and scavenged metal, its bloodshot eyes burn with a fierce determination for battle. The stench of blood and sweat follows this savage warrior, who wields a jagged, rusted blade with deadly proficiency. Covered in tribal tattoos and scars earned in countless skirmishes, the Rift Orc thrives in combat, reveling in the chaos of battle cries and the clash of weapons. Its growls and guttural shouts echo through the rifts, striking fear into the hearts of all who dare to oppose it. Beware its raw strength and relentless aggression, for the Orc knows no mercy on the battlefield.."
-        self.strength = 3
-        self.dexterity = 0
-        self.endurance = 3
-        self.intelligence = 0
+        self.set_stats(strength=3, endurance=3)
         self.character.armor = 1

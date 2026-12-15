@@ -15,10 +15,7 @@ class Goblin(Monster):
 
         self.description = "These mischievous creatures are smaller and wiry compared to their larger counterparts. Their green skin is mottled and rough, often adorned with patches of scavenged armor and trinkets. With quick, darting eyes that gleam with greed, Goblins are driven by an insatiable desire for shiny objects and valuables. They scurry through the rift-ridden landscapes with nimble steps, their clawed hands eagerly snatching up any glittering loot they come across."
 
-        self.strength = 1
-        self.dexterity = 1
-        self.endurance = 0
-        self.intelligence = 0
+        self.set_stats(strength=1, dexterity=1)
 
         self.traits["goblins"] = True
 

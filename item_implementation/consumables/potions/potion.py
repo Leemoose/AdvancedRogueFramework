@@ -64,7 +64,13 @@ class Potion(Item):
     def GetTagProbabilities(self):
         return [1.0 for x in self.tags]
 
+    def activate_once(self, entity):
+        """What drinking does beyond the tags. Override in named potions."""
+        pass
+
     def activate(self, entity, loop=None):
+        self.activate_once(entity)
+        TagEffectRegistry.apply_effects(self.tags, UsageContext.DRINK, entity, loop)
         self.stacks -= 1
         if self.stacks == 0:
             self.destroy = True

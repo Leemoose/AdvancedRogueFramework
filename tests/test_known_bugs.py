@@ -295,7 +295,6 @@ def test_kobold_second_fire_cast_does_not_drop_its_fists(game):
 # CORE SYSTEMS THAT SILENTLY DO NOTHING
 # =============================================================================
 
-@bug('Potion.activate never calls activate_once')
 def test_health_potion_heals(game):
     from item_implementation import HealthPotion
     potion = game.give(HealthPotion())
@@ -304,7 +303,6 @@ def test_health_potion_heals(game):
     assert game.player.get_attribute("health") > 5
 
 
-@bug('Potion.activate never calls activate_once')
 def test_might_potion_gives_strength(game):
     from item_implementation import MightPotion
     potion = game.give(MightPotion())
@@ -313,7 +311,6 @@ def test_might_potion_gives_strength(game):
     assert game.player.get_attribute("strength") > before
 
 
-@bug('register_all_tag_effects is never called at startup')
 def test_crafted_potion_has_an_effect_when_thrown(game):
     from item_implementation.consumables.potions import Potion
     from monsters import Goblin
@@ -326,23 +323,64 @@ def test_crafted_potion_has_an_effect_when_thrown(game):
     assert goblin.character.get_status_effects()
 
 
-@bug('15 of 20 potion tags have no effect written')
-def test_every_craftable_tag_has_an_effect(engine):
+def _creature_tile_and_gear(game):
+    from dungeon_generation.terrain.fire import Fire
+    from item_implementation import LeatherArmor, Ring, Sword
+    from monsters import Golem
+    x, y = game.arena(radius=3)
+    golem = game.spawn(Golem())
+    tile = game.floor.tile_map.get_entity(x, y - 1)
+    return golem, tile, [Sword(), LeatherArmor(), Ring()]
+
+
+def _all_tags():
     from potion_system import PotionTag
-    from potion_system.tag_effect_definitions import register_all_tag_effects
+    return [tag for tag in PotionTag if tag is not PotionTag.Nothing]
+
+
+@pytest.mark.parametrize("tag", _all_tags(), ids=str)
+def test_every_potion_tag_works_every_way(game, tag):
     from potion_system.tag_effects import TagEffectRegistry, UsageContext
-    saved = dict(TagEffectRegistry._registry)
-    try:
-        register_all_tag_effects()
-        missing = [t.name for t in PotionTag if t is not PotionTag.Nothing
-                   and not TagEffectRegistry.has_effects([t], UsageContext.DRINK)]
-    finally:
-        TagEffectRegistry._registry.clear()
-        TagEffectRegistry._registry.update(saved)
-    assert missing == []
+    golem, tile, gear = _creature_tile_and_gear(game)
+
+    def use(context, target):
+        assert TagEffectRegistry.has_effects([tag], context)
+        before = len(game.loop.messages.get_messages())
+        TagEffectRegistry.apply_effects([tag], context, target, game.loop)
+        return len(game.loop.messages.get_messages()) > before
+
+    assert use(UsageContext.DRINK, game.player)
+    assert use(UsageContext.THROW, golem)
+    use(UsageContext.THROW, tile)
+    for item in gear:
+        assert use(UsageContext.APPLY, item)
+    game.press(".", ".")
+    assert game.floor.monster_map.get_entity(golem.x, golem.y) is golem or not golem.character.is_alive()
 
 
-@bug('body_slot.py: item.activate is commented out in equip')
+def test_eating_healing_clover_raw_heals(game):
+    from item_implementation import BlessedClover
+    clover = game.give(BlessedClover())
+    game.player.character.attributes.health = 5
+    game.player.character.quaff(clover, None, game.floor.item_map, game.loop)
+    assert game.player.get_attribute("health") > 5
+
+
+def test_stone_potion_hardens_worn_armor_once(game):
+    from item_implementation import LeatherArmor
+    from potion_system import PotionTag
+    from potion_system.tag_effects import TagEffectRegistry, UsageContext
+    armor = game.give(LeatherArmor())
+    bare = game.player.get_attribute("armor")
+    game.player.do_equip(armor)
+    worn = game.player.get_attribute("armor")
+    for _ in range(3):
+        TagEffectRegistry.apply_effects([PotionTag.Stone], UsageContext.APPLY, armor, game.loop)
+    assert game.player.get_attribute("armor") == worn + 1
+    game.player.do_unequip(armor)
+    assert game.player.get_attribute("armor") == bare
+
+
 def test_wearing_armor_raises_armor(game):
     from item_implementation import LeatherArmor
     armor = game.give(LeatherArmor())
@@ -351,7 +389,6 @@ def test_wearing_armor_raises_armor(game):
     assert game.player.get_attribute("armor") > before
 
 
-@bug('equipment.py: remove_stats adds the stats again')
 def test_equip_unequip_cycle_leaves_stats_unchanged(game):
     from item_implementation import LeatherArmor
     armor = game.give(LeatherArmor())
@@ -363,7 +400,35 @@ def test_equip_unequip_cycle_leaves_stats_unchanged(game):
     assert {s: game.player.get_attribute(s) for s in stats} == before
 
 
-@bug('equip never activates, and Dagger passes a total where a change is expected')
+def test_second_helmet_replaces_the_first(game):
+    from item_implementation import Helmet
+    first, second = game.give(Helmet()), game.give(Helmet())
+    game.player.do_equip(first)
+    one = game.player.get_attribute("armor")
+    game.player.do_equip(second)
+    assert not first.equipped and second.equipped
+    assert game.player.get_attribute("armor") == one
+
+
+@pytest.mark.parametrize("name", ["Shield", "Ring", "Amulet", "Gloves", "Pants", "Helmet"])
+def test_every_worn_item_gives_something(game, name):
+    import item_implementation
+    item = game.give(getattr(item_implementation, name)())
+    stats = ("strength", "endurance", "armor", "max_health")
+    before = [game.player.get_attribute(stat) for stat in stats]
+    game.player.do_equip(item)
+    assert [game.player.get_attribute(stat) for stat in stats] != before
+
+
+def test_removing_armor_at_low_health_does_not_kill(game):
+    from item_implementation import Helmet
+    helmet = game.give(Helmet())
+    game.player.do_equip(helmet)
+    game.player.character.attributes.health = 1
+    game.player.do_unequip(helmet)
+    assert game.player.character.is_alive()
+
+
 def test_dagger_attacks_faster(game):
     from item_implementation import Dagger
     dagger = game.give(Dagger())
@@ -372,14 +437,12 @@ def test_dagger_attacks_faster(game):
     assert game.player.get_action_cost("attack") < before
 
 
-@bug('mapping.py:283 is missing return')
 def test_monsters_can_see_the_player(game):
     """DungeonGenerator.get_visible has no return; it gates four monsters' AI."""
     x, y = game.arena()
     assert game.floor.get_visible(x, y) is True
 
 
-@bug('blocked by get_visible returning None')
 @pytest.mark.parametrize("monster,behavior", [
     ("Kobold", "RangedCombatBehavior"),
     ("Hobgoblin", "BlinkStrikeBehavior"),
@@ -395,19 +458,15 @@ def test_special_monster_attacks_can_trigger(game, monster, behavior):
     assert max(b.rank(m.brain, game.loop) for _ in range(100)) > 0
 
 
-@bug('monsters set self.strength; combat reads character.attributes')
-def test_monster_stats_reach_combat(game):
-    """Subclasses set self.strength on the Monster; combat reads character.attributes."""
-    import monsters
-    ignored = []
-    for name in ("Treant", "Minotaur", "Golem", "Leviathan", "Hobgoblin", "Raptor"):
-        m = getattr(monsters, name)()
-        if getattr(m, "strength", 0) and not m.get_attribute("strength"):
-            ignored.append(name)
-    assert ignored == []
+def test_monster_stats_reach_combat():
+    from monsters import Raptor, Treant
+    treant, raptor = Treant(), Raptor()
+    assert treant.get_attribute("strength") == 10
+    assert treant.character.attributes.get_physical_damage_multiplier() > 1
+    assert raptor.character.attributes.get_evasion() == 12
+    assert treant.get_attribute("health") == treant.get_attribute("max_health")
 
 
-@bug('generator.summoner is filled but never read')
 def test_insect_nest_releases_hornets(game):
     from monsters import InsectNest
     game.arena()
@@ -418,7 +477,6 @@ def test_insect_nest_releases_hornets(game):
     assert "Hornet" in names
 
 
-@bug('summon_creature is a stub')
 def test_summon_spell_creates_a_monster(game):
     from spell_system import give_spell
     x, y = game.arena()
@@ -427,7 +485,61 @@ def test_summon_spell_creates_a_monster(game):
     assert game.floor.monster_map.get_num_entities() == 1
 
 
-@bug('spell screen uses store_skill; confirm only runs queued_action')
+def test_summoned_creature_vanishes_when_its_time_is_up(game):
+    from spell_system import give_spell
+    x, y = game.arena()
+    give_spell(game.player, "summon_goblin", cost=0)
+    health = game.player.character.get_health()
+    game.player.mage.known_spells[0].activate((x + 1, y), game.loop)
+    for _ in range(25):
+        game.press(".")
+    assert game.floor.monster_map.get_num_entities() == 0
+    assert game.player.character.get_health() == health
+
+
+def test_goblin_shaman_summons_hostile_goblins(game):
+    from monsters import GoblinShaman
+    game.arena(radius=4)
+    game.spawn(GoblinShaman(), dx=3)
+    for _ in range(10):
+        game.press(".")
+    goblins = [m for m in game.floor.monster_map.get_all_entities() if m.name == "Goblin"]
+    assert goblins and goblins[0].character.attributes.get_experience_given() == 0
+
+
+def test_attacking_while_stunned_loses_the_turn(game):
+    """Otherwise no time passes and the stun never wears off."""
+    from monsters import Golem
+    from spell_system.status_effects import Stun
+    game.arena()
+    game.spawn(Golem())
+    game.player.character.status.add_status_effect(Stun(3))
+    for _ in range(6):
+        game.press("tab")
+    assert game.player.character.can_take_action()
+
+
+def test_monster_spell_numbers_are_exact(game):
+    """Kobold sets burn damage 4, and its intelligence must not raise that."""
+    from monsters import Kobold
+    game.arena()
+    game.player.character.attributes.max_health = game.player.character.attributes.health = 100
+    kobold = game.spawn(Kobold())
+    kobold.mage.cast_spell(0, game.player, game.loop)
+    burn = [e for e in game.player.character.get_status_effects() if e.name == "Burn"][0]
+    assert (burn.damage, burn.duration) == (4, 5)
+
+
+def test_failed_cast_costs_nothing(make_game):
+    game = make_game(debug=True)
+    x, y = game.arena()
+    spell = game.player.mage.known_spells[0]
+    energy = game.player.character.energy
+    tile = game.floor.tile_map.get_entity(x + 1, y)
+    assert not game.player.mage.cast(spell, tile, game.loop)
+    assert spell.is_ready() and game.player.character.energy == energy
+
+
 def test_spell_screen_can_cast_targeted_spell(make_game):
     from monsters import Golem
     game = make_game(debug=True)
@@ -440,7 +552,6 @@ def test_spell_screen_can_cast_targeted_spell(make_game):
     assert golem.character.get_health() < hp
 
 
-@bug('quest.py: level > len(descriptions) can never be reached')
 def test_quest_can_be_completed(game):
     from interactable_implementation.npc import ForestHermit
     hermit = ForestHermit()
@@ -451,7 +562,23 @@ def test_quest_can_be_completed(game):
     assert hermit.has_trait("quest_completed")
 
 
-@bug('item_spawner filters on the old names Potiorb and Scrorb')
+def test_goblin_slayer_quest_pays_out(game):
+    from interactable_implementation.npc import VillageElder
+    from monsters import Goblin
+    elder = VillageElder()
+    elder.give_quest(game.loop)
+    game.arena()
+    for _ in range(5):
+        goblin = game.spawn(Goblin())
+        goblin.character.take_damage(game.player, 1000)
+        game.loop.clean_up()
+    game.press(".")
+    before = game.player.character.attributes.get_experience()
+    elder.start_dialogue(game.loop)
+    assert elder.has_trait("quest_completed")
+    assert game.player.character.attributes.get_experience() != before
+
+
 def test_potions_spawn_in_the_dungeon(engine):
     from dungeon_generation.spawning.item_spawner import item_spawner
     random.seed(0)
@@ -460,7 +587,6 @@ def test_potions_spawn_in_the_dungeon(engine):
     assert "Health Potion" in found
 
 
-@bug('Hobgoblin rarity Uncommon is not a list the spawner builds')
 def test_every_configured_monster_can_spawn(engine):
     from dungeon_generation.spawning.monster_spawner import monster_spawner as ms
     reachable = ms.commonMonsters + ms.rareMonsters + ms.bossMonsters
@@ -478,7 +604,6 @@ def test_tier_zero_encounters_use_earlier_floors(engine):
 # WRONG RESULTS
 # =============================================================================
 
-@bug('calculate_attributes overwrites max_health with a lower formula')
 def test_levelling_up_never_lowers_max_health(game):
     player = game.player
     player.gain_experience(20)
@@ -499,7 +624,6 @@ def test_new_game_after_death_starts_fresh(game):
     assert game.player.get_inventory() == []
 
 
-@bug('gameplay_states.py:92 queues activate, not try_to_activate')
 def test_quickcast_respects_mana_and_cooldown(make_game):
     from monsters import Golem
     game = make_game(debug=True)
@@ -511,15 +635,17 @@ def test_quickcast_respects_mana_and_cooldown(make_game):
     assert game.player.character.attributes.mana >= 0
 
 
-@bug('gameplay_states.py:92 indexes known_spells, not quick_cast_spells')
 def test_quickcast_slot_casts_the_spell_shown_in_it(make_game):
+    from monsters import Golem
     game = make_game(debug=True)
     game.arena()
+    game.spawn(Golem())
     mage = game.player.mage
-    mage.set_quick_cast(mage.known_spells[1], 0)
-    game.press("1")
-    queued = game.loop.targets.queued_action
-    assert queued.__self__ is mage.quick_cast_spells[0]
+    shown = mage.known_spells[1]
+    mage.set_quick_cast(shown, 0)
+    game.press("1", "return")
+    assert not shown.is_ready()
+    assert mage.known_spells[0].is_ready()
 
 
 @bug('inventory.py:104 adds 1, not item.stacks')
@@ -590,7 +716,6 @@ def test_two_items_on_one_tile_both_stay_on_the_grid(game):
     assert game.floor.item_map.get_has_entity(x, y)
 
 
-@bug('do_throw never unequips')
 def test_throwing_an_equipped_weapon_unequips_it(game):
     from item_implementation import Sword
     game.arena()

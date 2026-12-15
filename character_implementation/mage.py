@@ -16,8 +16,14 @@ class Mage():
             spell = self.quick_cast_spells[skill_num]
         else:
             spell = self.known_spells[skill_num]
-        self.parent.character.energy -= spell.action_cost
-        return spell.try_to_activate(target, loop)
+        return self.cast(spell, target, loop)
+
+    def cast(self, spell, target, loop):
+        success = spell.try_to_activate(target, loop)
+        # A player's failed cast is free. Monsters must spend the turn or they retry forever.
+        if success or not self.parent.has_trait("player"):
+            self.parent.character.energy -= spell.action_cost
+        return success
 
     def tick_cooldowns(self):
         for skill in self.parent.mage.known_spells:

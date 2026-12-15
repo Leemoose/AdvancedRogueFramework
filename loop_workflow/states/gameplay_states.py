@@ -84,14 +84,7 @@ class ActionState(GameState):
         if player.mage.quick_cast_spells[skill_num] is None:
             return
 
-        self.loop.targets.set_target_range(
-            player.get_location(),
-            player.fighter.get_range()
-        )
-        self.loop.targets.set_queued_action(
-            player.mage.known_spells[skill_num].activate
-        )
-        self.loop.start_targetting()
+        self.loop.start_casting(player.mage.quick_cast_spells[skill_num])
 
     def _handle_action_key(self, key, player):
         """Handle non-movement action keys."""

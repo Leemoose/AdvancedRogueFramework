@@ -28,10 +28,7 @@ class Squid(Monster):
         # Basic water monster AI
         self.brain = MonsterAI(self, create_water_monster_behaviors())
 
-        self.strength = 0
-        self.dexterity = 6
-        self.endurance = 0
-        self.intelligence = 4
+        self.set_stats(dexterity=6, intelligence=4)
 
         self.traits["squid"] = True
         self.traits["water"] = True

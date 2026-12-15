@@ -34,9 +34,16 @@ class Attributes():
         self.experience = 0
         self.experience_to_next_level = 20
 
+    def set_stats(self, strength=0, dexterity=0, endurance=0, intelligence=0):
+        """Set starting stats. Max health and mana stay as they were given."""
+        self.strength = strength
+        self.dexterity = dexterity
+        self.endurance = endurance
+        self.intelligence = intelligence
+        self.calculate_attributes()
+
     def calculate_attributes(self):
-        self.max_health = self.endurance * 3 + self.parent.parent.get_level() * 5
-        self.max_mana = self.intelligence * 2 + self.parent.parent.get_level() * 3
+        """Refresh everything that follows directly from the four stats."""
         self.health_regen = self.endurance * 0.01 + 0.2
         self.mana_regen = self.intelligence * 0.01 + 0.2
         self.accuracy = self.dexterity
@@ -87,10 +94,12 @@ class Attributes():
 
     def change_intelligence(self, change):
         self.intelligence += change
+        self.change_max_mana(2 * change)
         self.calculate_attributes()
 
     def change_endurance(self, change):
         self.endurance += change
+        self.change_max_health(3 * change)
         self.calculate_attributes()
 
     def change_dexterity(self, change):
@@ -104,8 +113,12 @@ class Attributes():
             self.health = self.max_health
 
     def change_max_health(self, change):
+        """Current health moves with the maximum, but losing a bonus never kills."""
         self.max_health += change
-        self.change_health(change)
+        if change >= 0:
+            self.change_health(change)
+        elif self.health > 0:
+            self.health = max(1, min(self.health + change, self.max_health))
 
     def change_mana(self, change):
         self.mana += change
@@ -120,6 +133,7 @@ class Attributes():
     def change_max_mana(self, change):
         self.max_mana += change
         self.change_mana(change)
+        self.mana = max(0, self.mana)
 
     def change_experience(self, change):
         self.experience += change

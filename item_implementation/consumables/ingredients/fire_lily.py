@@ -10,8 +10,3 @@ class FireLily(Ingredient):
         self.description = "A lily with red petals that grow in hot environments. They are so spicy they are inedible."
         self.rarity = "Common"
         self.action_description = "High chance of fire based effects, with a small chance of lightning"
-
-    def activate_once(self, entity):
-        tag = self.GetTagAtActivate()
-        
-        # TODO: apply whatever tag we pull

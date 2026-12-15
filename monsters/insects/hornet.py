@@ -29,10 +29,7 @@ class Hornet(Monster):
         self.character.change_action_cost("move", 50)
         self.character.change_action_cost("attack", 150)
 
-        self.strength = 2
-        self.dexterity = 10
-        self.endurance = 1
-        self.intelligence = 0
+        self.set_stats(strength=2, dexterity=10, endurance=1)
 
         self.traits["hornet"] = True
         self.traits["insect"] = True

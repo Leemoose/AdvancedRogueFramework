@@ -10,8 +10,3 @@ class AquaAlgae(Ingredient):
         self.description = "A strain of seaweed that contains the powers of the sea. One bite can quench all your thirst."
         self.rarity = "Common"
         self.action_description = "High chance of water based effects, with a small chance of heal based effects"
-
-    def activate_once(self, entity):
-        tag = self.GetTagAtActivate()
-        
-        # TODO: apply whatever tag we pull

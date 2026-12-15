@@ -37,10 +37,7 @@ class Tormentorb(Monster):
                        {'duration': 3, 'amount': 50}  # slow duration and amount
                    ])
 
-        self.strength = 8
-        self.dexterity = 8
-        self.endurance = 8
-        self.intelligence = 12
+        self.set_stats(strength=8, dexterity=8, endurance=8, intelligence=12)
 
         # High armor floating orb
         self.character.attributes.change_armor(6)

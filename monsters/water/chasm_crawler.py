@@ -28,10 +28,7 @@ class ChasmCrawler(Monster):
         # Water monster AI
         self.brain = MonsterAI(self, create_water_monster_behaviors())
 
-        self.strength = 12
-        self.dexterity = 4
-        self.endurance = 8
-        self.intelligence = 2
+        self.set_stats(strength=12, dexterity=4, endurance=8, intelligence=2)
 
         # Heavy chitinous armor
         self.character.attributes.change_armor(10)

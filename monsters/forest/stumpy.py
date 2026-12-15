@@ -25,10 +25,7 @@ class Stumpy(Monster):
         # Stumpy AI - ambush predator
         self.brain = MonsterAI(self, create_stumpy_behaviors())
 
-        self.strength = 4
-        self.dexterity = 2
-        self.endurance = 6
-        self.intelligence = 2
+        self.set_stats(strength=4, dexterity=2, endurance=6, intelligence=2)
 
         # Wooden armor
         self.character.attributes.change_armor(8)

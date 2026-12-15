@@ -144,7 +144,7 @@ class ItemScreenState(GameState):
         elif action == "unequip":
             player.do_unequip(item)
         elif action == "quaff":
-            if player.character.quaff(item, None, item_map):
+            if player.character.quaff(item, None, item_map, self.loop):
                 self._change_state(LoopType.inventory)
         elif action == "read":
             player.character.read(item, self.loop, None, item_map)

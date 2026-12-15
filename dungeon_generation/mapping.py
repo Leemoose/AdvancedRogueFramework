@@ -103,7 +103,6 @@ class DungeonGenerator:
         interact_map: Tracking map for interactable positions
         item_map: Tracking map for item positions
         player: Reference to the player entity
-        summoner: List of summoner entities
 
     Example:
         # Using default strategies (rooms_corridors + random spawning)
@@ -137,7 +136,6 @@ class DungeonGenerator:
         self.mapData = dungeon_data.get_map_data(branch, depth)
         self.spawn_params = branch_params[branch]
 
-        self.summoner = []
 
         # Generate the map using the configured generator
         self.tile_map = TileMap(self.mapData, depth, branch, gateway_data=gateway_data)
@@ -280,7 +278,7 @@ class DungeonGenerator:
         return False
 
     def get_visible(self, x, y):
-        self.tile_map.get_visible(x, y)
+        return self.tile_map.get_visible(x, y)
 
     def get_nearest_empty_tile(self, location, move = False):
       #  import pdb; pdb.set_trace()

@@ -26,10 +26,7 @@ class MetallicBear(Monster):
         # Metallic Bear AI - fury mode when low health
         self.brain = MonsterAI(self, create_metallic_bear_behaviors())
 
-        self.strength = 12
-        self.dexterity = 5
-        self.endurance = 10
-        self.intelligence = 1
+        self.set_stats(strength=12, dexterity=5, endurance=10, intelligence=1)
 
         # Metallic armor
         self.character.attributes.change_armor(15)

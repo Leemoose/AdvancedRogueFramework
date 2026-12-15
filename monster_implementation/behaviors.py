@@ -598,9 +598,10 @@ class PetrifyGazeBehavior(Behavior):
         has_mana = monster.character.get_mana() >= 5
         in_range = monster.get_distance(player.get_x(), player.get_y()) <= 4
         visible = loop.generator.get_visible(monster.get_x(), monster.get_y())
+        spell_ready = monster.mage.known_spells and monster.mage.known_spells[0].is_ready()
 
         # Random activation chance
-        if has_mana and in_range and visible and random.random() < self.activation_chance:
+        if has_mana and in_range and visible and spell_ready and random.random() < self.activation_chance:
             return self.randomize()
         return -1
 
@@ -737,8 +738,7 @@ class SummonBehavior(Behavior):
 
     def execute(self, ai, loop):
         monster = ai.parent
-        monster.mage.cast_spell(0, loop.player, loop)
-        loop.add_message(f"{monster.name} summons a {self.summon_type}!")
+        monster.mage.cast_spell(0, monster, loop)  # appears beside the caster
 
 
 def create_goblin_shaman_behaviors():

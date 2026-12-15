@@ -43,6 +43,10 @@ class Monster(O.Objects):
         # Day/night state for Forest branch
         self.nightified = False
 
+    def set_stats(self, strength=0, dexterity=0, endurance=0, intelligence=0):
+        """Set combat stats. Health and mana are the ones passed to __init__."""
+        self.character.attributes.set_stats(strength, dexterity, endurance, intelligence)
+
     def make_friendly(self):
         """Stop fighting the player. Charm restores the old brain when it ends."""
         self.brain = MonsterAI(self, [WaitBehavior()])
