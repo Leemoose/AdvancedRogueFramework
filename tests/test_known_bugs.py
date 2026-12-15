@@ -170,6 +170,14 @@ def test_activating_a_book_does_not_crash(game):
     game.player.character.activate(scroll, game.loop)
 
 
+def test_activating_a_flower_petal_heals(game):
+    from item_implementation.items import YellowFlowerPetal
+    petal = game.give(YellowFlowerPetal())
+    game.player.character.attributes.health = 5
+    game.player.character.activate(petal, game.loop)
+    assert game.player.character.get_health() > 5
+
+
 def test_casting_enemy_spell_at_empty_tile(make_game):
     game = make_game(debug=True)
     x, y = game.arena()

@@ -90,7 +90,7 @@ class Consumeable(Item):
     def activate_once(self, entity):
         pass
 
-    def activate(self, entity):
+    def activate(self, entity, loop=None):
         self.activate_once(entity)
         self.stacks -= 1
         if self.stacks == 0:
