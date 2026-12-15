@@ -20,6 +20,8 @@ class Mage():
 
     def cast(self, spell, target, loop):
         success = spell.try_to_activate(target, loop)
+        if success and self.parent.has_trait("player"):
+            self.parent.statistics.spells_cast += 1
         # A player's failed cast is free. Monsters must spend the turn or they retry forever.
         if success or not self.parent.has_trait("player"):
             self.parent.character.energy -= spell.action_cost

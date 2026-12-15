@@ -10,6 +10,9 @@ logger = get_logger(__name__)
 Character is the meat of
 """
 class Character():
+    # Who and what last hurt this character, for the champion record. Either may be None.
+    last_hit = (None, None)
+
     def __init__(self, parent, endurance = 0, intelligence = 0, dexterity = 0, strength = 0, health = 100, mana = 0, health_regen=0.2, mana_regen=0.2, invincible=False, experience_given = 0):
         self.parent = parent
         self.attributes = Attributes(self, endurance, intelligence, dexterity, strength, health, mana, health_regen, mana_regen, experience_given = experience_given)
@@ -68,17 +71,32 @@ class Character():
             return False
         return True
 
-    def take_damage(self, dealer, damage):
+    def get_statistics(self):
+        """The player's statistics, or None for a monster."""
+        return getattr(self.parent, "statistics", None)
+
+    def take_damage(self, dealer, damage, cause=None):
+        """cause names damage that is not a plain hit, such as "poison"."""
         if damage > 0:
             for effect in self.status.get_status_effects():
                 if effect.has_trait("asleep"):
                     effect.duration = 0
         if damage < 0:
             damage = 0
+        if dealer is self.parent:
+            dealer = None  # hurting yourself earns nothing
+        dealt_by_player = dealer is not None and dealer.has_trait("player")
+        # Monsters may go on hitting a champion who is already dead. Only the killer counts.
+        if damage > 0 and self.attributes.get_health() > 0:
+            self.last_hit = (dealer.name if dealer is not None else None, cause)
+            if self.get_statistics():
+                self.get_statistics().damage_taken += damage
+            if dealt_by_player:
+                dealer.statistics.damage_dealt += damage
         self.attributes.change_health(-damage)
         if not self.is_alive():
             # The dealer may be a monster, or None for damage nobody caused
-            if dealer is not None and dealer.has_trait("player"):
+            if dealt_by_player:
                 dealer.statistics.add_killed_monster(self.parent)
                 dealer.gain_experience(self.attributes.get_experience_given())
                 logger.debug(f"Experience given: {self.attributes.get_experience_given()}")
@@ -119,6 +137,8 @@ class Character():
         if potion.consumeable and potion.equipment_type == "Potion":
             potion.activate(self.parent, loop)
             self.change_energy(-self.action_costs["quaff"])
+            if self.get_statistics():
+                self.get_statistics().potions_drunk += 1
             return True
 
     def activate(self, item, loop):
@@ -192,6 +212,7 @@ class Character():
                 for skill in loop.player.mage.known_spells:
                     skill.ready = 0
                 self.status.clear_temporary_effects()
+                self.get_statistics().rests += 1
                 loop.add_message("You rest for a while")
                 loop.change_loop(returnLoop)
                 logger.debug(f"{self.parent.name} rested successfully")
@@ -284,7 +305,10 @@ class Character():
         self.attributes.change_strength(change)
 
     def change_health(self, change):
+        before = self.attributes.get_health()
         self.attributes.change_health(change)
+        if change > 0 and self.get_statistics():
+            self.get_statistics().damage_healed += self.attributes.get_health() - before
 
     def change_max_health(self, change):
         self.attributes.change_max_health(change)

@@ -13,6 +13,7 @@ from .quest import (
 )
 from .npc import (
     NPC,
+    King,
     QuestGiver,
     ForestHermit,
     VillageElder,

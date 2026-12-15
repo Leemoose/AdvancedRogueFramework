@@ -60,6 +60,9 @@ cover/
 # Dill save files
 *.dill
 
+# Champion record
+champions.json*
+
 # Translations
 *.mo
 *.pot

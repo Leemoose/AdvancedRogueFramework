@@ -16,12 +16,14 @@ Classes:
 Example NPCs:
     ForestHermit: Gives exploration quest
     VillageElder: Gives goblin slaying quest
+    King: Summons each champion, and remembers the ones before
 """
 
 from logging_config import get_logger
 from .interactables import Interactable
 from .quest import Quest, GoblinSlayerQuest, DungeonDelverQuest
 from .dialogue import DialogueTree, DialogueNode, DialogueOption, Option, END, STAY
+from src.core.champions import describe_death
 from src.core.enums import LoopType
 from src.core.asset_registry import TileID
 
@@ -451,4 +453,54 @@ class MysteriousStranger(NPC):
             Option("(Nod slowly)", goto=END),
         ])
 
+        return tree
+
+
+class King(NPC):
+    """Summons each champion, and compares them with the ones who died before."""
+
+    def __init__(self, x=-1, y=-1, render_tag=1110, name="The King"):
+        super().__init__(x=x, y=y, render_tag=render_tag, name=name)
+        self.description = "He looks at you as if you have already disappointed him."
+
+    def start_dialogue(self, loop):
+        self.dialogue_tree = self.build_tree_for(loop.player.champion_name, loop.champions)
+        super().start_dialogue(loop)
+
+    def build_tree_for(self, name, champions) -> DialogueTree:
+        last, best = champions.last(), champions.best()
+        if last is None:
+            greeting = f"So it worked. {name}, is it? Be worth what you cost."
+        else:
+            greeting = f"{name}, is it? {last['name']} {describe_death(last)}. Do better."
+
+        others = []
+        if last is not None:
+            others = [Option("What happened to the others?", goto="others")]
+
+        tree = DialogueTree("greeting")
+        tree.add_node("greeting", greeting, [
+            Option("Who are you?", goto="who"),
+            Option("What do you want from me?", goto="task"),
+            *others,
+            Option("Farewell.", goto=END),
+        ])
+        tree.add_node("who", "Are you such a fool you can't recognize royalty?", [
+            Option("What do you want from me?", goto="task"),
+            *others,
+            Option("Farewell.", goto=END),
+        ])
+        tree.add_node("task", "Rift monsters are nearly at my palace. Go and stop them.", [
+            *others,
+            Option("Farewell.", goto=END),
+        ])
+        if best is not None:
+            if len(champions) == 1:
+                others_fate = f"There was only {best['name']}. A waste of a summoning."
+            else:
+                others_fate = (f"{len(champions)} champions, all dead. "
+                               f"The best, {best['name']}, {describe_death(best)}.")
+            tree.add_node("others", others_fate, [
+                Option("Farewell.", goto=END),
+            ])
         return tree

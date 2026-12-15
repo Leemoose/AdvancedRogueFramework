@@ -9,6 +9,7 @@ tests drive the same code the player does. Run from the repo root:
 import os
 import random
 import sys
+import tempfile
 from types import SimpleNamespace
 
 os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
@@ -25,6 +26,10 @@ def boot_engine():
     os.chdir(ROOT)
     import logging_config
     logging_config.set_debug_mode(False)
+
+    # Champions who die in tests must never reach the real record
+    from src.core import champions
+    champions.RECORD_FILE = os.path.join(tempfile.mkdtemp(), "champions.json")
 
     with open("roguewriting.py") as f:
         startup = f.read().split("while player_turn:")[0]
@@ -120,8 +125,10 @@ class Game:
 
 
 @pytest.fixture
-def make_game(engine, monkeypatch):
+def make_game(engine, monkeypatch, tmp_path):
     """Factory for a fresh game. debug=False is the game a real player would get."""
+    from src.core import champions
+    monkeypatch.setattr(champions, "RECORD_FILE", str(tmp_path / "champions.json"))
     from src.core.player_config import PlayerConfig
 
     def _make(debug=False, seed=1):

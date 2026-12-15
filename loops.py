@@ -19,14 +19,17 @@ from logging_config import get_logger
 import item_implementation
 from dungeon_generation import mapping as M
 from dungeon_generation.configuration_data.gateway_data import GatewayData
+from interactable_implementation.npc import King
 import player
 from navigation_utility import shadowcasting
 from loop_workflow import MessageHandler, targets as T
 from src.core.enums import LoopType  # Moved from loop_workflow to break circular imports
+from src.core.champions import ChampionRecord, build_entry
 from loop_workflow.memory import Memory
 from loop_workflow.game_states import StateManager
 from loop_workflow.states import create_all_states
 from src.core.constants import GameTime
+from src.core.directions import Directions
 
 from display_generation import *
 
@@ -70,6 +73,7 @@ class Loops:
         self._current_loop_type = LoopType.none
         self.update_screen = True
         self.messages = MessageHandler()
+        self.champions = ChampionRecord()  # outlives every run
 
         self._reset_run()
 
@@ -85,6 +89,8 @@ class Loops:
         # Use config values for initial position (-1,-1 means spawn at valid location later)
         from src.core.player_config import PlayerConfig
         self.player = player.Player(PlayerConfig.STARTING_X, PlayerConfig.STARTING_Y)
+        self.player.champion_name = self.champions.pick_name()
+        self.run_is_saved = False  # True once data.dill holds this champion
         self.targets = T.Target(self)
 
         # Level up state
@@ -297,7 +303,16 @@ class Loops:
         if not is_alive and not is_invincible:
             if self._current_loop_type != LoopType.death:
                 logger.info("Player has died, changing to death loop")
+                self._record_death()
                 self.change_loop(LoopType.death)
+
+    def _record_death(self):
+        """Death is final: write the champion down and delete their save."""
+        self.player.statistics.add_floor_details(self.get_branch(), self.get_depth())
+        self.champions.add(build_entry(self.player, self.get_branch(), self.get_depth()))
+        if self.run_is_saved:
+            self.memory.delete_save()
+            self.run_is_saved = False
 
     # =========================================================================
     # RENDERING
@@ -400,7 +415,8 @@ class Loops:
 
         for _ in range(int(self.timer // GameTime.ENERGY_PER_TURN)):
             self.total_time += 1
-            self.player.statistics.add_turn_details()
+            self.player.statistics.add_turn_details(self.player.character)
+            self.player.statistics.add_floor_details(self.get_branch(), self.get_depth())
 
             # Check for day/night transition (every 50 turns)
             if self.total_time % 50 == 0:
@@ -656,7 +672,26 @@ class Loops:
                 self.targets.set_target((x, y))
                 break
 
+        self._place_king()
         logger.info("Game initialization complete")
+
+    def _place_king(self):
+        """Stand the king near the starting point, where he blocks no path."""
+        floor = self.generator
+        start = self.player.get_location()
+        reached, queue = {start}, [start]
+        for x, y in queue:  # nearest tiles first
+            if (floor.get_passable((x, y)) and not floor.get_is_on_stairs(x, y)
+                    and floor.item_map.get_has_no_entity(x, y)
+                    and not floor.get_is_in_corridor(x, y) and not floor.get_blocks_path(x, y)):
+                floor.place_interactable_at_location(King(), x, y)
+                return
+            for dx, dy in Directions.ALL_8:
+                spot = (x + dx, y + dy)
+                if spot not in reached and floor.in_map(*spot) and floor.tile_map.get_passable(*spot):
+                    reached.add(spot)
+                    queue.append(spot)
+        logger.warning("Found no room for the king")
 
     def _pair_all_gateways(self):
         """
@@ -766,6 +801,7 @@ class Loops:
         """Save the current game."""
         self.memory.clock = {name: getattr(self, name) for name in self.CLOCK}
         self.memory.update_memory(self.get_depth(), self.get_branch())
+        self.run_is_saved = True
 
     def load_game(self):
         """Load a saved game."""
@@ -776,6 +812,7 @@ class Loops:
             return
 
         self.memory.load_objects()
+        self.run_is_saved = True
         self.update_screen = False
         self.generator = self.memory.get_current_saved_floor()
         self.player = self.memory.player

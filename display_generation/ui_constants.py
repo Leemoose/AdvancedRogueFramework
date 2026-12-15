@@ -587,15 +587,15 @@ class UILayout:
     @classmethod
     def get_death_screen_layout(cls, screen_width: int, screen_height: int) -> dict:
         """Get layout for death screen."""
-        message_width = screen_width // 4
-        message_height = screen_height // 5
+        message_width = screen_width // 3
+        message_height = screen_height // 2
         message_x = (screen_width - message_width) // 2
-        message_y = (screen_height - message_height) // 2
+        message_y = screen_height // 6
 
-        button_width = screen_width // 8
+        button_width = message_width
         button_height = screen_height // 12
         button_x = (screen_width - button_width) // 2
-        button_y = message_y + message_height - button_height - 10
+        button_y = message_y + message_height + 20
 
         return {
             'message_width': message_width,

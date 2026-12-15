@@ -16,6 +16,8 @@ logger = get_logger(__name__)
 
 
 class Player(Objects):
+    champion_name = "A forgotten champion"  # each run gives its own, older saves have none
+
     def __init__(self, x, y):
         super().__init__(x, y, 1, 1000, "Player")  # TileID.PLAYER from asset_registry.py
         logger.debug("Initializing Player at position (%d, %d)", x, y)
@@ -55,7 +57,7 @@ class Player(Objects):
 
     def get_render_text(self):
         statustext = [status1.get_name() for status1 in self.character.status.get_status_effects()]
-        text = ["Name: " + self.get_name() + " (level " + str(self.get_level()) + ")",
+        text = ["Name: " + self.champion_name + " (level " + str(self.get_level()) + ")",
                 "Health: " + str(self.get_attribute("health")) + " / " + str(self.get_attribute("max_health")),
                 "Mana: " + str(self.get_attribute("mana")) + " / " + str(self.get_attribute("max_mana")),
                 "Strength: " + str(self.get_attribute("strength")) + "  Dexterity: " + str(self.get_attribute("dexterity")),
@@ -145,7 +147,7 @@ class Player(Objects):
                 self.spend_energy("attack")
                 #Set target to the defender
                 damage = self.fighter.do_attack(defender, loop)
-                self.statistics.add_attack_details(damage)
+                self.statistics.add_attack_details()
                 loop.add_message(f"The player attacked for {damage} damage", (220,20,60))
             else:
                 loop.add_message("That is out of range")

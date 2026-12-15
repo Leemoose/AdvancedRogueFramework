@@ -26,7 +26,7 @@ def create_victory_screen(display, loop):
 
     html_text = "You have defeated the dungeon and achieved maximum orb-iness!<br><br>"
     html_text += "You reached level " + str(player.level) + ".<br>"
-    html_text += "You killed " + str(player.statistics.total_monsters_killed) + " monsters along the way.<br>"
+    html_text += "You killed " + str(player.statistics.total_monsters_killed()) + " monsters along the way.<br>"
 
     pygame_gui.elements.UITextBox(
         relative_rect=pygame.Rect((layout['text_x'], layout['text_y']),

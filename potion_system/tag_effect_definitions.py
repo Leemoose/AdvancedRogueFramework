@@ -231,7 +231,7 @@ def magma_throw(target, loop):
         _msg(loop, f"{target.name} is immobilized by magma!", PALE)
 
 def storm_drink(target, loop):
-    target.character.take_damage(None, 2)
+    target.character.take_damage(None, 2, cause="a bad potion")
     _add(target, Haste(6, 20))
     _msg(loop, f"{target.name} crackles with the storm!", BLUE)
 
@@ -243,7 +243,7 @@ def storm_throw(target, loop):
 
 def lightning_drink(target, loop):
     """A painful way to refill mana."""
-    target.character.take_damage(None, 4)
+    target.character.take_damage(None, 4, cause="a bad potion")
     target.character.change_mana(target.character.get_max_mana())
     _msg(loop, f"{target.name} is charged with lightning!", BLUE)
 

@@ -4,6 +4,8 @@ from logging_config import get_logger
 
 logger = get_logger(__name__)
 
+SAVE_FILE = "data.dill"
+
 class Memory():
     """
     Used to save the game
@@ -42,18 +44,22 @@ class Memory():
         logger.debug("save_objects() called")
         save = [self.floor_level, self.generators, self.player, self.branch, self.keyboard, self.clock]
         try:
-            with open("data.dill", "wb") as f:
+            with open(SAVE_FILE, "wb") as f:
                 logger.info("Saved the game")
                 dill.dump(save, f)
         except Exception as ex:
             logger.error("Error during pickling object (Possibly unsupported): %s", ex)
 
     def has_save(self):
-        return os.path.exists("data.dill")
+        return os.path.exists(SAVE_FILE)
+
+    def delete_save(self):
+        if self.has_save():
+            os.remove(SAVE_FILE)
 
     def load_objects(self):
         logger.debug("load_objects() called")
-        with open('data.dill', 'rb') as f:
+        with open(SAVE_FILE, 'rb') as f:
             # Call load method to deserialze
             logger.info("Loaded the game")
             save = dill.load(f)

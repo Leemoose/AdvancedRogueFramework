@@ -18,4 +18,4 @@ class Suffocate(StatusEffect):
         if self.duration <= 0:
             self.active = False
         elif self.time_to_suffocate <= 0:
-            target.take_damage(self.inflictor, self.damage)
+            target.take_damage(self.inflictor, self.damage, cause="suffocation")

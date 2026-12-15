@@ -29,6 +29,8 @@ Run the tests and a 60 second soak before pushing anything that touches the game
 | Screens and key handling | `loop_workflow/states/`, drawing in `display_generation/` |
 | Player | `player.py` |
 | Health, energy, status effects, stats | `character_implementation/` |
+| Statistics of one champion | `character_implementation/statistics.py` |
+| Record of every dead champion | `src/core/champions.py`, saved as `champions.json` |
 | Damage formula | `character_implementation/fighter.py` `do_attack` |
 | Monster classes, monster AI | `monsters/`, `monster_implementation/behaviors.py` |
 | Which monsters and items appear where | `dungeon_generation/spawning/*_initializations.py` |
@@ -55,6 +57,9 @@ Run the tests and a 60 second soak before pushing anything that touches the game
 - An action the player cannot take while stunned must still spend energy, or no time passes and the stun never ends.
 - To move a creature other than by a normal step, use `generator.relocate` or `generator.swap_places`. `set_location` alone leaves a monster on its old tile.
 - Anything that belongs to one run goes in `Loops._reset_run`, or it leaks into the next game. Anything on `Loops` that must survive a save goes in `Loops.CLOCK` or `Memory`.
+- Anything that outlives a run (upgrades, the room) goes in `champions.json` as its own key, never in `data.dill`. Death deletes `data.dill`.
+- Damage that is not a plain hit passes `cause="poison"` or similar to `take_damage`, so the record can say how a champion died.
+- A new statistic is one line in `StatTracker.__init__`. Older saves load it as zero, and the record picks it up by itself.
 - `TrackingMap` grids hold integer IDs. Use `place_thing` and `remove_thing`, never `place_entity(x, y, the_object)`.
 - Do not remove from a list while looping over it. `get_inventory()` and `get_status_effects()` return the live list.
 - `change_action_cost(action, n)` adds n. It does not set.

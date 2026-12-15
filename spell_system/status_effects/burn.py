@@ -17,4 +17,4 @@ class Burn(StatusEffect):
         if self.duration <= 0:
             self.active = False
         else:
-            target.take_damage(self.inflictor, self.damage)
+            target.take_damage(self.inflictor, self.damage, cause="burns")
